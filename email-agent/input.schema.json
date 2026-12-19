@@ -5,7 +5,8 @@
   "additionalProperties": false,
   "required": [
     "email",
-    "recipient_preferences"
+    "recipient_preferences",
+    "recipient_context"
   ],
   "properties": {
     "email": {
@@ -107,6 +108,12 @@
           ]
         }
       }
+    },
+    "recipient_context": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   }
 }
