@@ -1,41 +1,78 @@
 # OVO48-ByteClub
-Track 1 - 5 minute 
+Track 1 - Reply in 5 minutes: Classify incoming brand email, extract deal details and draft a reply.
+
+
+Synthetic datasets creator 01, 02, and 03 authored by Cindy(xcindyyyx). 
+
+Mixed dataset authored by Cheyenne(CJ-252). 
+
+# Build Process 
+
+Used VS-Code with Copilot to aid in build. Started by building the example datasets, then building the agent that classifies them and the rules it follows. The added the feature to draft replies to any email marked as "legit". It currently only classifies emails from the sample data and does not connect to an actual email for privacy purposes. 
 
 ## Email triage agent
 
 The local command-line app is in [`email-agent/`](./email-agent/). It uses Ollama with `llama3:8b` by default, classifies an email, extracts useful details, and prints a draft for review. It does not connect to a mailbox or send messages.
 
-### Run locally on Windows
+Each model request includes four reviewed examples from [`few_shot_examples.json`](./email-agent/few_shot_examples.json) as prompt demonstrations. These help guide classification and reply formatting but do not fine-tune the model or change its weights. The mixed review set is separate from those demonstrations, so it can be used to evaluate the model on examples it was not shown.
 
-1. Install Ollama, then download the model:
+### Requirements and setup (Windows PowerShell)
 
-   ```powershell
-   ollama pull llama3:8b
-   ```
+- Install Ollama and Python 3.10 or later, then from the repository root:
 
-2. Install the Python dependency:
+  ```powershell
+  ollama pull llama3:8b
+  py -m pip install -r email-agent\requirements.txt
+  ```
 
-   ```powershell
-   py -m pip install -r email-agent\requirements.txt
-   ```
+- Start the Ollama desktop app/service. Confirm `ollama list` shows `llama3:8b`.
 
-3. Copy and edit [`example-input.json`](./email-agent/example-input.json), including sender-authentication results when available and your `recipient_context` if you want a reply draft.
+### Classify one email
 
-4. Run the app:
+Copy [`example-input.json`](./email-agent/example-input.json) to a new file and edit the email, sender-authentication results, marketing preference, and optional `recipient_context`. Use `unknown` when an authentication result or marketing preference is not known; do not guess.
 
-   ```powershell
-   py email-agent\app.py --input email-agent\example-input.json
-   ```
+Run it from the repository root:
 
-Use `--validate-only` to check an input file without calling Ollama. You can also pass `--input -` to read JSON from standard input. The app only connects to a loopback Ollama URL, validates model output against [`output.schema.json`](./email-agent/output.schema.json), retries once if the response is malformed, and rejects drafts for `spam` or `unsure` classifications.
+```powershell
+py email-agent\app.py --input email-agent\example-input.json
+```
 
-### Try the labeled sample datasets
+The output JSON contains the label (`legit`, `unsure`, or `spam`), confidence, rationale, summary, a free-text `important_details` list, and any reply draft. Drafting is only for useful replies to messages classified as `legit`; review drafts yourself. The app validates model output, retries once when it is malformed, and rejects drafts for `unsure` or `spam`.
 
-The three sample datasets contain 12 legitimate creator/business emails, 12 creator-related scams, and 12 spam emails. Run a small six-email sample (two from each dataset) with:
+Validate input without running the model:
+
+```powershell
+py email-agent\app.py --input email-agent\example-input.json --validate-only
+```
+
+You can also pipe JSON to `--input -`:
+
+```powershell
+Get-Content -Raw email-agent\example-input.json | py email-agent\app.py --input -
+```
+
+Optional settings include `--model <ollama-model-tag>`, `--ollama-url http://localhost:11434`, and `--timeout 300`. The Ollama URL must be a loopback address so email stays on this device.
+
+### Evaluate the sample datasets
+
+Run six examples—two from each of the original 12-message datasets:
 
 ```powershell
 py email-agent\app.py --samples
 ```
+
+Use `--limit 1` with `--samples` for one example from each source dataset. To evaluate a whole dataset, use `--dataset` with one of:
+
+```powershell
+py email-agent\app.py --dataset email-agent\creator_01_legitimate.json
+py email-agent\app.py --dataset email-agent\creator_02_scam.json
+py email-agent\app.py --dataset email-agent\creator_03_spam.json
+py email-agent\app.py --dataset email-agent\creator_mixed_review.json
+```
+
+Add `--limit 2` to `--dataset` to evaluate only its first two records, or add `--validate-only` to validate the dataset without model inference. Results show `classified_as` beside `expected_label`, per-record correctness, a confusion matrix, and per-label precision/recall/F1 metrics. Model failures appear as errors and are not counted as predictions. Dataset labels, source IDs, and review reasons are not sent to the model. In the mixed set, `scam` cases use the app's `spam` label; its current label mix is 3 legit, 6 spam/scam, and 3 unsure.
+
+The evaluation datasets measure the prompt; they do not train or fine-tune the model. Keep new prompt examples separate from evaluation emails to avoid scoring examples already shown to the model. The small default model can still misclassify messages or return malformed output, so treat results as experimental and review every classification and draft.
 
 Add `--limit 1` to sample one email from each dataset. To evaluate all records in a specific dataset, use `--dataset email-agent\creator_02_scam.json` (and substitute the other dataset names as needed). Add `--validate-only` to check sample data without running the model. Results include each model prediction, expected dataset label, and a confusion matrix. `scam` is compared as `spam` to match the app's three labels. Dataset annotations such as labels, categories, and red flags are kept out of the model input. These examples exercise and evaluate the prompt; they do not train or fine-tune the base model. Marketing preferences are unknown for the sample emails, so promotional messages may appropriately be classified as `unsure`.
 

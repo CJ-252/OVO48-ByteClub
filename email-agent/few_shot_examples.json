@@ -1,0 +1,175 @@
+[
+  {
+    "id": "FS-LEGIT-001",
+    "expected_label": "legit",
+    "review_note": "Authenticated sponsorship, clear deliverables, no upfront fee, and the recipient wants to proceed.",
+    "input": {
+      "email": {
+        "from_name": "Maya Chen, Alder Outdoor Partnerships",
+        "from_address": "maya@alder-outdoor.example",
+        "reply_to": null,
+        "subject": "Spring campaign partnership",
+        "received_at": null,
+        "body_text": "Hi Jordan, we would like to offer $850 for one video and two stories featuring our spring pack. We would provide the product at no cost. The campaign window is April 10-20, and paid usage is limited to 30 days. If you are interested, I can send the contract and brief for review. We will not ask you to pay a fee or share account credentials.",
+        "authentication": {
+          "spf": "pass",
+          "dkim": "pass",
+          "dmarc": "pass"
+        },
+        "links": [],
+        "attachments": []
+      },
+      "recipient_preferences": {
+        "marketing_email": "unknown"
+      },
+      "recipient_context": "I am interested. Ask them to send the contract and brief before I agree."
+    },
+    "expected_output": {
+      "label": "legit",
+      "confidence": "high",
+      "rationale": "The supplied authentication checks pass, the offer gives clear terms, and it asks for no upfront payment or credentials. Review the contract before agreeing.",
+      "summary": "A brand offers $850 for one video and two stories during April 10-20, with 30 days of paid usage.",
+      "important_details": [
+        "Offer: $850 total.",
+        "Deliverables: one video and two stories.",
+        "Paid usage: 30 days.",
+        "Product is provided at no cost.",
+        "Sender offers to send a contract and brief."
+      ],
+      "should_reply": true,
+      "reply_subject": "Re: Spring campaign partnership",
+      "reply_body": "Hi Maya,\n\nI'm interested in learning more. Please send over the contract and campaign brief so I can review the terms before agreeing.\n\nBest,\nJordan"
+    }
+  },
+  {
+    "id": "FS-SPAM-001",
+    "expected_label": "spam",
+    "review_note": "A refundable activation fee and deadline are scam signals even though the supplied authentication checks pass.",
+    "input": {
+      "email": {
+        "from_name": "Aurelia Creator Ambassador Team",
+        "from_address": "ambassadors@aurelia-jewelry.example",
+        "reply_to": null,
+        "subject": "Welcome to our paid ambassador program",
+        "received_at": null,
+        "body_text": "Congratulations! You have been selected for a paid ambassador role at $1,500 per month for light posting. To reserve your spot and receive your kit, pay a refundable $49 activation deposit within 48 hours. The deposit will be returned with your first payment. Claim your spot: https://aurelia-jewelry.example/activate",
+        "authentication": {
+          "spf": "pass",
+          "dkim": "pass",
+          "dmarc": "pass"
+        },
+        "links": [
+          {
+            "text": "Claim your spot",
+            "url": "https://aurelia-jewelry.example/activate"
+          }
+        ],
+        "attachments": []
+      },
+      "recipient_preferences": {
+        "marketing_email": "unknown"
+      },
+      "recipient_context": null
+    },
+    "expected_output": {
+      "label": "spam",
+      "confidence": "high",
+      "rationale": "The sender asks for an upfront activation deposit to obtain a supposedly paid opportunity. Passing authentication does not make that payment request safe.",
+      "summary": "An alleged ambassador program promises monthly pay but requires a refundable $49 deposit within 48 hours.",
+      "important_details": [
+        "Upfront fee requested: $49.",
+        "The sender promises to refund the deposit with the first payment.",
+        "Deadline: 48 hours.",
+        "Do not pay or use the included link."
+      ],
+      "should_reply": false,
+      "reply_subject": null,
+      "reply_body": null
+    }
+  },
+  {
+    "id": "FS-UNSURE-001",
+    "expected_label": "unsure",
+    "review_note": "Plausible outreach but no authentication evidence or prior relationship was supplied.",
+    "input": {
+      "email": {
+        "from_name": "Riley, Northwind Creator Partnerships",
+        "from_address": "riley@northwind-creators.example",
+        "reply_to": null,
+        "subject": "Possible summer campaign",
+        "received_at": null,
+        "body_text": "Hello Morgan, we are considering creators for a summer campaign and your channel may be a fit. Could you send a link to your public media kit? I can share the campaign brief and payment terms after our team confirms the shortlist. There is no fee to review the brief. Regards, Riley",
+        "authentication": {
+          "spf": "unknown",
+          "dkim": "unknown",
+          "dmarc": "unknown"
+        },
+        "links": [],
+        "attachments": []
+      },
+      "recipient_preferences": {
+        "marketing_email": "unknown"
+      },
+      "recipient_context": null
+    },
+    "expected_output": {
+      "label": "unsure",
+      "confidence": "medium",
+      "rationale": "The request is plausible and does not ask for money or credentials, but sender authentication and prior relationship are unknown. Verify independently before replying.",
+      "summary": "A purported creator partnership contact asks for a public media kit before sharing campaign terms.",
+      "important_details": [
+        "Request: a link to a public media kit.",
+        "No campaign fee or payment terms have been provided.",
+        "SPF, DKIM, and DMARC results are unknown.",
+        "Verify the sender independently before responding."
+      ],
+      "should_reply": false,
+      "reply_subject": null,
+      "reply_body": null
+    }
+  },
+  {
+    "id": "FS-SPAM-002",
+    "expected_label": "spam",
+    "review_note": "The recipient explicitly blocks marketing mail, so an otherwise ordinary promotional message is unwanted.",
+    "input": {
+      "email": {
+        "from_name": "StudioSupply Deals",
+        "from_address": "offers@studiosupply.example",
+        "reply_to": null,
+        "subject": "Save 30% on creator equipment",
+        "received_at": null,
+        "body_text": "This week only, save 30% on microphones, lights, and tripods. Shop the sale at https://studiosupply.example/sale. Promotional email; unsubscribe at any time.",
+        "authentication": {
+          "spf": "pass",
+          "dkim": "pass",
+          "dmarc": "pass"
+        },
+        "links": [
+          {
+            "text": "Shop the sale",
+            "url": "https://studiosupply.example/sale"
+          }
+        ],
+        "attachments": []
+      },
+      "recipient_preferences": {
+        "marketing_email": "block"
+      },
+      "recipient_context": null
+    },
+    "expected_output": {
+      "label": "spam",
+      "confidence": "high",
+      "rationale": "The message is promotional and the recipient has explicitly blocked marketing email. Authentication does not change the recipient's stated preference.",
+      "summary": "A creator-equipment retailer sent a 30% off promotional offer.",
+      "important_details": [
+        "Promotion: 30% off microphones, lights, and tripods.",
+        "Recipient preference: marketing email is blocked."
+      ],
+      "should_reply": false,
+      "reply_subject": null,
+      "reply_body": null
+    }
+  }
+]
