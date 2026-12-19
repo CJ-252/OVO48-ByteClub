@@ -10,16 +10,13 @@ import triage
 
 REPO_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_DATA_DIR = REPO_DIR / "Sample Data"
-# Brand-deal examples only exist in the creator datasets next to this file.
-DEFAULT_EXTRA_FILES = tuple(sorted(Path(__file__).resolve().parent.glob("creator_*.json")))
 
 
 def load_training_examples(
     data_dir: Path = DEFAULT_DATA_DIR,
-    extra_files: tuple[Path, ...] = DEFAULT_EXTRA_FILES,
 ) -> list[dict[str, Any]]:
-    """Load every record under data_dir (plus extra_files) as (input, category)."""
-    files = sorted(data_dir.rglob("*.json")) + [Path(f) for f in extra_files]
+    """Load every labelled record under data_dir as (input, category)."""
+    files = sorted(data_dir.rglob("*.json"))
     if not files:
         raise ValueError(f"No JSON training files found in {data_dir}.")
 
@@ -56,9 +53,6 @@ def load_training_examples(
         raise ValueError(f"No labeled email records found in {data_dir}.")
     return examples
 
-
-def build_training_prompt(email_input: dict[str, Any]) -> str:
-    return json.dumps(email_input, ensure_ascii=False)
 
 
 def split_examples(

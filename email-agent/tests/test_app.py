@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 
 APP_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP_DIR))
+SAMPLE_DIR = APP_DIR.parent / "Sample Data"
 
 import app
 
@@ -29,7 +30,7 @@ class EmailAgentTests(unittest.TestCase):
 
     def test_dataset_records_are_mapped_without_label_annotations(self) -> None:
         """Dataset labels and red-flag annotations must not leak to the model."""
-        dataset = app.load_dataset(str(APP_DIR / "creator_02_scam.json"))
+        dataset = app.load_dataset(str(SAMPLE_DIR / "creator_02_scam.json"))
         record = dataset[0]
         mapped = app.dataset_record_to_input(record)
 
@@ -53,7 +54,7 @@ class EmailAgentTests(unittest.TestCase):
         }
         for filename, expected_label in datasets.items():
             with self.subTest(filename=filename):
-                records = app.load_dataset(str(APP_DIR / filename))
+                records = app.load_dataset(str(SAMPLE_DIR / filename))
                 self.assertEqual(len(records), 12)
                 self.assertTrue(
                     all(
@@ -75,7 +76,7 @@ class EmailAgentTests(unittest.TestCase):
 
     def test_dataset_evaluation_reports_normalized_labels(self) -> None:
         """Evaluation should report a prediction beside its normalized target."""
-        records = app.load_dataset(str(APP_DIR / "creator_02_scam.json"))[:1]
+        records = app.load_dataset(str(SAMPLE_DIR / "creator_02_scam.json"))[:1]
         with patch.object(
             app, "analyze_email", return_value={"label": "spam"}
         ):
@@ -97,7 +98,7 @@ class EmailAgentTests(unittest.TestCase):
 
     def test_mixed_dataset_contains_all_three_review_labels(self) -> None:
         """The curated set should include the documented counts for each label."""
-        records = app.load_dataset(str(APP_DIR / "creator_mixed_review.json"))
+        records = app.load_dataset(str(SAMPLE_DIR / "creator_mixed_review.json"))
 
         self.assertEqual(len(records), 12)
         counts = {

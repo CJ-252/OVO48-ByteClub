@@ -20,7 +20,10 @@ AGENT_DIR = Path(__file__).resolve().parent
 DEFAULT_MODEL = "llama3:8b"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 REQUEST_TIMEOUT_SECONDS = 300
+# Ollama's default context is small and silently drops the start of long prompts.
+NUM_CTX = 8192
 DEFAULT_SAMPLE_COUNT = 2
+SAMPLE_DATA_DIR = AGENT_DIR.parent / "Sample Data"
 SAMPLE_DATASETS = (
     "creator_01_legitimate.json",
     "creator_02_scam.json",
@@ -166,6 +169,7 @@ def call_ollama(
     previous_output: str | None = None,
     correction: str | None = None,
     few_shot_examples: list[dict[str, Any]] | None = None,
+    max_tokens: int = 400,
 ) -> str:
     local_url = require_loopback_url(base_url)
     messages = build_messages(
@@ -180,7 +184,7 @@ def call_ollama(
         "model": model,
         "stream": False,
         "format": output_schema,
-        "options": {"temperature": 0.1, "num_predict": 400},
+        "options": {"temperature": 0.1, "num_predict": max_tokens, "num_ctx": NUM_CTX},
         "messages": messages,
     }
     request = Request(
@@ -530,7 +534,7 @@ def load_sample_records(
 
     sample_records: list[dict[str, Any]] = []
     for filename in SAMPLE_DATASETS:
-        dataset = load_dataset(str(AGENT_DIR / filename))
+        dataset = load_dataset(str(SAMPLE_DATA_DIR / filename))
         sample_records.extend(dataset[:sample_count])
     return sample_records, list(SAMPLE_DATASETS)
 

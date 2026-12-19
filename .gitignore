@@ -6,3 +6,4 @@ email-agent/gmail/
 .env
 .env.*
 !.env.example
+email-agent/outbox/

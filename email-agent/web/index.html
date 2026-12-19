@@ -7,11 +7,19 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>Creator Inbox</h1>
-    <p id="status" role="status">Loading…</p>
+  <header class="top">
+    <h1><a href="#/">Creator Inbox</a></h1>
+    <div class="top-actions">
+      <button id="scan-btn" class="btn ghost" type="button">Scan now</button>
+      <button id="settings-btn" class="btn ghost" type="button">Settings</button>
+    </div>
   </header>
+  <nav id="tabs" class="tabs" role="tablist" aria-label="Email categories"></nav>
+  <p id="status" role="status"></p>
   <main id="app"></main>
+  <aside id="settings" class="drawer" aria-hidden="true"></aside>
+  <div id="scrim" class="scrim"></div>
+  <div id="toast" class="toast" role="alert" hidden></div>
   <script src="/app.js"></script>
 </body>
 </html>

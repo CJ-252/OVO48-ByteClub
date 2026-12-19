@@ -32,6 +32,17 @@ class EnvFileTests(unittest.TestCase):
                 for name in ("A_KEY", "B_KEY", "C_KEY"):
                     os.environ.pop(name, None)
 
+    def test_set_values_updates_existing_keys_and_keeps_other_lines(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / ".env"
+            path.write_text("# keep\nFIRST_NAME=Old\nOTHER=1\n", encoding="utf-8")
+            with patch.dict(os.environ, {}, clear=False):
+                envfile.set_values({"FIRST_NAME": "Cindy\nX", "LAST_NAME": "Lee"}, path)
+                self.assertEqual(os.environ["FIRST_NAME"], "Cindy X")
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             "# keep\nFIRST_NAME=Cindy X\nOTHER=1\nLAST_NAME=Lee\n")
+            os.environ.pop("FIRST_NAME", None); os.environ.pop("LAST_NAME", None)
+
     def test_missing_file_is_ignored(self) -> None:
         envfile.load_env(Path("does-not-exist.env"))
 

@@ -39,16 +39,19 @@ class TrainingDataTests(unittest.TestCase):
             (data_dir / "nested" / "b.json").write_text(
                 json.dumps([record("spam")]), encoding="utf-8"
             )
-            creator = Path(directory) / "creator_01_legitimate.json"
+            creator = data_dir / "creator_01_legitimate.json"
             creator.write_text(json.dumps([record("legitimate")]), encoding="utf-8")
-            scam = Path(directory) / "creator_02_scam.json"
+            scam = data_dir / "creator_02_scam.json"
             scam.write_text(json.dumps([record("scam")]), encoding="utf-8")
+            (data_dir / "creator_review.json").write_text(
+                json.dumps([record("unsure", review_reason="x")]), encoding="utf-8"
+            )
 
-            examples = training.load_training_examples(data_dir, (creator, scam))
+            examples = training.load_training_examples(data_dir)
 
         self.assertEqual(
             [e["label"] for e in examples],
-            ["phishing", "other", "spam", "brand_deal", "phishing"],
+            ["phishing", "other", "brand_deal", "phishing", "spam"],
         )
         email = examples[0]["email_input"]["email"]
         self.assertEqual(email["authentication"]["spf"], "none")
@@ -63,7 +66,7 @@ class TrainingDataTests(unittest.TestCase):
                 json.dumps([record("unsure")]), encoding="utf-8"
             )
             with self.assertRaisesRegex(ValueError, "Unsupported dataset label"):
-                training.load_training_examples(data_dir, ())
+                training.load_training_examples(data_dir)
 
     def test_real_sample_data_loads_with_all_four_categories(self) -> None:
         examples = training.load_training_examples()
