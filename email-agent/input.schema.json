@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Email Triage Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "email",
+    "recipient_preferences"
+  ],
+  "properties": {
+    "email": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_name",
+        "from_address",
+        "reply_to",
+        "subject",
+        "received_at",
+        "body_text",
+        "authentication"
+      ],
+      "properties": {
+        "from_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from_address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reply_to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "received_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body_text": {
+          "type": "string"
+        },
+        "authentication": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spf",
+            "dkim",
+            "dmarc"
+          ],
+          "properties": {
+            "spf": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "unknown"
+              ]
+            },
+            "dkim": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "unknown"
+              ]
+            },
+            "dmarc": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "unknown"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "recipient_preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "marketing_email"
+      ],
+      "properties": {
+        "marketing_email": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "block",
+            "unknown"
+          ]
+        }
+      }
+    }
+  }
+}

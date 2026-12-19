@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Email Triage Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "classification",
+    "extracted_details",
+    "reply_draft"
+  ],
+  "properties": {
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "confidence",
+        "rationale",
+        "signals"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "enum": [
+            "legit",
+            "unsure",
+            "spam"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "extracted_details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sender_name",
+        "sender_address",
+        "claimed_brand",
+        "subject",
+        "email_type",
+        "summary",
+        "request",
+        "key_points",
+        "dates",
+        "money",
+        "order_or_case_reference",
+        "links"
+      ],
+      "properties": {
+        "sender_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sender_address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claimed_brand": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email_type": {
+          "type": "string",
+          "enum": [
+            "transactional",
+            "marketing",
+            "support",
+            "account_security",
+            "personal",
+            "other",
+            "unknown"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "request": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "context"
+            ],
+            "properties": {
+              "date": {
+                "type": "string"
+              },
+              "context": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "money": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "currency",
+              "context"
+            ],
+            "properties": {
+              "amount": {
+                "type": "string"
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "context": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "order_or_case_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "url",
+              "risk_note"
+            ],
+            "properties": {
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "risk_note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "reply_draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "should_reply",
+        "subject",
+        "body",
+        "review_notes"
+      ],
+      "properties": {
+        "should_reply": {
+          "type": "boolean"
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
