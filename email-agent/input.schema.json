@@ -19,7 +19,9 @@
         "subject",
         "received_at",
         "body_text",
-        "authentication"
+        "authentication",
+        "links",
+        "attachments"
       ],
       "properties": {
         "from_name": {
@@ -69,6 +71,7 @@
               "enum": [
                 "pass",
                 "fail",
+                "none",
                 "unknown"
               ]
             },
@@ -77,6 +80,7 @@
               "enum": [
                 "pass",
                 "fail",
+                "none",
                 "unknown"
               ]
             },
@@ -85,8 +89,53 @@
               "enum": [
                 "pass",
                 "fail",
+                "none",
                 "unknown"
               ]
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "url"
+            ],
+            "properties": {
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "filename",
+              "type"
+            ],
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
             }
           }
         }

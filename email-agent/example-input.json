@@ -10,7 +10,9 @@
       "spf": "pass",
       "dkim": "pass",
       "dmarc": "pass"
-    }
+    },
+    "links": [],
+    "attachments": []
   },
   "recipient_preferences": {
     "marketing_email": "unknown"

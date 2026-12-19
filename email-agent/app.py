@@ -17,7 +17,13 @@ from jsonschema import ValidationError, validate
 AGENT_DIR = Path(__file__).resolve().parent
 DEFAULT_MODEL = "qwen2.5:0.5b"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
-REQUEST_TIMEOUT_SECONDS = 180
+REQUEST_TIMEOUT_SECONDS = 300
+DEFAULT_SAMPLE_COUNT = 2
+SAMPLE_DATASETS = (
+    "creator_01_legitimate.json",
+    "creator_02_scam.json",
+    "creator_03_spam.json",
+)
 
 
 class AgentError(Exception):
@@ -87,6 +93,8 @@ def call_ollama(
     instructions: str,
     output_schema: dict[str, Any],
     timeout: int = REQUEST_TIMEOUT_SECONDS,
+    previous_output: str | None = None,
+    correction: str | None = None,
 ) -> str:
     local_url = require_loopback_url(base_url)
     user_message = (
@@ -94,13 +102,23 @@ def call_ollama(
         "Use recipient_context only as facts for drafting.\n\n"
         f"{json.dumps(email_input, ensure_ascii=False)}"
     )
+    if previous_output is not None and correction is not None:
+        user_message += (
+            "\n\nYour previous response failed output validation. Correct these issues "
+            "and return the complete JSON object, including every required property. "
+            f"Validation issue: {correction}\nPrevious response:\n{previous_output}"
+        )
+    system_message = (
+        f"{instructions}\n\nOutput JSON Schema (follow exactly):\n"
+        f"{json.dumps(output_schema, ensure_ascii=False, separators=(',', ':'))}"
+    )
     payload = {
         "model": model,
         "stream": False,
         "format": output_schema,
-        "options": {"temperature": 0.1},
+        "options": {"temperature": 0.1, "num_predict": 400},
         "messages": [
-            {"role": "system", "content": instructions},
+            {"role": "system", "content": system_message},
             {"role": "user", "content": user_message},
         ],
     }
@@ -135,6 +153,10 @@ def call_ollama(
     except json.JSONDecodeError as error:
         raise AgentError("Ollama returned an invalid JSON response.") from error
 
+    if not isinstance(response_data, dict):
+        raise AgentError("Ollama returned an unexpected response shape.")
+    if isinstance(response_data.get("error"), str):
+        raise AgentError(f"Ollama error: {response_data['error']}")
     message = response_data.get("message")
     if not isinstance(message, dict) or not isinstance(message.get("content"), str):
         raise AgentError("Ollama response did not contain message.content.")
@@ -153,37 +175,250 @@ def parse_and_validate_output(
         ) from error
 
     validate_document(result, output_schema, "Model response")
-    classification = result["classification"]["label"]
-    draft = result["reply_draft"]
-    if classification != "legit" and draft["should_reply"]:
+    if result["label"] != "legit" and result["should_reply"]:
         raise AgentError("Refusing a reply draft for an email not classified as legit.")
-    if not draft["should_reply"] and (
-        draft["subject"] is not None or draft["body"] is not None
+    if not result["should_reply"] and (
+        result["reply_subject"] is not None or result["reply_body"] is not None
     ):
         raise AgentError(
             "Model response is inconsistent: a disabled draft must have null subject and body."
         )
-    if draft["should_reply"] and (not draft["subject"] or not draft["body"]):
+    if result["should_reply"] and (
+        not result["reply_subject"] or not result["reply_body"]
+    ):
         raise AgentError(
             "Model response is inconsistent: an enabled draft needs a subject and body."
         )
     return result
 
 
-def analyze_email(email_input: Any, model: str, base_url: str) -> dict[str, Any]:
+def analyze_email(
+    email_input: Any,
+    model: str,
+    base_url: str,
+    timeout: int = REQUEST_TIMEOUT_SECONDS,
+) -> dict[str, Any]:
     input_schema = load_json_file(AGENT_DIR / "input.schema.json")
     output_schema = load_json_file(AGENT_DIR / "output.schema.json")
     validate_document(email_input, input_schema, "Input")
 
-    instructions = (AGENT_DIR / "instructions.md").read_text(encoding="utf-8")
+    try:
+        instructions = (AGENT_DIR / "instructions.md").read_text(encoding="utf-8")
+    except OSError as error:
+        raise AgentError(f"Could not read agent instructions: {error}") from error
     content = call_ollama(
         email_input=email_input,
         model=model,
         base_url=base_url,
         instructions=instructions,
         output_schema=output_schema,
+        timeout=timeout,
     )
-    return parse_and_validate_output(content, output_schema)
+    try:
+        return parse_and_validate_output(content, output_schema)
+    except AgentError as first_error:
+        corrected_content = call_ollama(
+            email_input=email_input,
+            model=model,
+            base_url=base_url,
+            instructions=instructions,
+            output_schema=output_schema,
+            timeout=timeout,
+            previous_output=content,
+            correction=str(first_error),
+        )
+        try:
+            return parse_and_validate_output(corrected_content, output_schema)
+        except AgentError as correction_error:
+            raise AgentError(
+                "Model response failed validation after one correction attempt. "
+                f"Initial issue: {first_error}. Final issue: {correction_error}"
+            ) from correction_error
+
+
+def normalize_dataset_label(label: Any) -> str:
+    labels = {
+        "legitimate": "legit",
+        "legit": "legit",
+        "phishing": "spam",
+        "scam": "spam",
+        "spam": "spam",
+    }
+    if not isinstance(label, str) or label not in labels:
+        raise AgentError(f"Unsupported dataset label: {label!r}")
+    return labels[label]
+
+
+def dataset_record_to_input(record: Any) -> dict[str, Any]:
+    if not isinstance(record, dict):
+        raise AgentError("Dataset records must be JSON objects.")
+    required_fields = (
+        "id",
+        "label",
+        "sender_display_name",
+        "sender_address",
+        "reply_to",
+        "subject",
+        "body",
+        "auth_results",
+        "links",
+        "attachments",
+    )
+    missing = [field for field in required_fields if field not in record]
+    if missing:
+        raise AgentError(
+            f"Dataset record is missing required fields: {', '.join(missing)}."
+        )
+
+    auth_results = record["auth_results"]
+    if not isinstance(auth_results, dict):
+        raise AgentError(f"Dataset record {record['id']} has invalid auth_results.")
+    authentication = {
+        method: auth_results.get(method)
+        if auth_results.get(method) in {"pass", "fail", "none"}
+        else "unknown"
+        for method in ("spf", "dkim", "dmarc")
+    }
+    links = record["links"]
+    attachments = record["attachments"]
+    if not isinstance(links, list) or not isinstance(attachments, list):
+        raise AgentError(
+            f"Dataset record {record['id']} must have links and attachments arrays."
+        )
+    if any(
+        not isinstance(link, dict)
+        or not isinstance(link.get("actual_url"), str)
+        or (link.get("display_text") is not None and not isinstance(link["display_text"], str))
+        for link in links
+    ):
+        raise AgentError(f"Dataset record {record['id']} has invalid link details.")
+    if any(
+        not isinstance(item, dict)
+        or not isinstance(item.get("filename"), str)
+        or (item.get("type") is not None and not isinstance(item["type"], str))
+        for item in attachments
+    ):
+        raise AgentError(
+            f"Dataset record {record['id']} has invalid attachment details."
+        )
+
+    email_input = {
+        "email": {
+            "from_name": record["sender_display_name"],
+            "from_address": record["sender_address"],
+            "reply_to": record["reply_to"],
+            "subject": record["subject"],
+            "received_at": None,
+            "body_text": record["body"],
+            "authentication": authentication,
+            "links": [
+                {"text": link.get("display_text"), "url": link["actual_url"]}
+                for link in links
+            ],
+            "attachments": [
+                {"filename": item.get("filename"), "type": item.get("type")}
+                for item in attachments
+            ],
+        },
+        "recipient_preferences": {"marketing_email": "unknown"},
+        "recipient_context": None,
+    }
+    validate_document(
+        email_input,
+        load_json_file(AGENT_DIR / "input.schema.json"),
+        f"Dataset record {record['id']} input",
+    )
+    return email_input
+
+
+def load_dataset(path: str) -> list[dict[str, Any]]:
+    data = load_json_file(Path(path))
+    if not isinstance(data, list):
+        raise AgentError("Dataset file must contain a JSON array of records.")
+    if not data:
+        raise AgentError("Dataset file contains no records.")
+    for record in data:
+        if not isinstance(record, dict):
+            raise AgentError("Dataset records must be JSON objects.")
+        if "id" not in record:
+            raise AgentError("Each dataset record must have an id.")
+        normalize_dataset_label(record.get("label"))
+        dataset_record_to_input(record)
+    return data
+
+
+def load_sample_records(
+    sample_count: int = DEFAULT_SAMPLE_COUNT,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    if sample_count <= 0:
+        raise AgentError("Sample count must be a positive number.")
+
+    sample_records: list[dict[str, Any]] = []
+    for filename in SAMPLE_DATASETS:
+        dataset = load_dataset(str(AGENT_DIR / filename))
+        sample_records.extend(dataset[:sample_count])
+    return sample_records, list(SAMPLE_DATASETS)
+
+
+def evaluate_dataset(
+    records: list[dict[str, Any]],
+    model: str,
+    base_url: str,
+    timeout: int,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    selected_records = records[:limit] if limit is not None else records
+    evaluated: list[dict[str, Any]] = []
+    confusion = {
+        expected: {predicted: 0 for predicted in ("legit", "unsure", "spam")}
+        for expected in ("legit", "spam")
+    }
+    correct = 0
+
+    for record in selected_records:
+        expected = normalize_dataset_label(record["label"])
+        try:
+            result = analyze_email(
+                dataset_record_to_input(record),
+                model=model,
+                base_url=base_url,
+                timeout=timeout,
+            )
+        except AgentError as error:
+            evaluated.append(
+                {
+                    "id": record["id"],
+                    "expected_label": expected,
+                    "error": str(error),
+                }
+            )
+            continue
+
+        predicted = result["label"]
+        confusion[expected][predicted] += 1
+        is_correct = predicted == expected
+        correct += int(is_correct)
+        evaluated.append(
+            {
+                "id": record["id"],
+                "expected_label": expected,
+                "predicted_label": predicted,
+                "correct": is_correct,
+                "result": result,
+            }
+        )
+
+    processed = len(selected_records)
+    scored = sum(sum(counts.values()) for counts in confusion.values())
+    return {
+        "model": model,
+        "processed": processed,
+        "scored": scored,
+        "correct": correct,
+        "accuracy": correct / scored if scored else None,
+        "confusion_matrix": confusion,
+        "results": evaluated,
+    }
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -193,10 +428,27 @@ def build_parser() -> argparse.ArgumentParser:
             "and prepare a reply draft for review."
         )
     )
-    parser.add_argument(
+    input_group = parser.add_mutually_exclusive_group(required=True)
+    input_group.add_argument(
         "--input",
-        required=True,
         help="Path to an input JSON file, or '-' to read JSON from standard input.",
+    )
+    input_group.add_argument(
+        "--dataset",
+        help="Evaluate a labeled batch JSON dataset against its labels.",
+    )
+    input_group.add_argument(
+        "--samples",
+        action="store_true",
+        help=(
+            "Evaluate a small sample from each bundled dataset "
+            "(2 emails per dataset by default)."
+        ),
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        help="Maximum dataset records to classify (useful for a quick sample run).",
     )
     parser.add_argument(
         "--model",
@@ -227,16 +479,65 @@ def main(argv: list[str] | None = None) -> int:
     if args.timeout <= 0:
         print("Error: --timeout must be a positive number.", file=sys.stderr)
         return 2
+    if args.limit is not None and args.limit <= 0:
+        print("Error: --limit must be a positive number.", file=sys.stderr)
+        return 2
+    if args.limit is not None and args.dataset is None and not args.samples:
+        print(
+            "Error: --limit can only be used with --dataset or --samples.",
+            file=sys.stderr,
+        )
+        return 2
 
     try:
+        if args.samples:
+            sample_count = args.limit or DEFAULT_SAMPLE_COUNT
+            records, dataset_names = load_sample_records(sample_count)
+            if args.validate_only:
+                print(
+                    f"Sample data is valid ({len(records)} records from "
+                    f"{len(dataset_names)} datasets)."
+                )
+                return 0
+            result = evaluate_dataset(
+                records,
+                model=args.model,
+                base_url=args.ollama_url,
+                timeout=args.timeout,
+            )
+            result["source_datasets"] = dataset_names
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0 if result["scored"] == result["processed"] else 1
+
+        if args.dataset:
+            records = load_dataset(args.dataset)
+            if args.limit is not None:
+                records = records[: args.limit]
+            if args.validate_only:
+                print(f"Dataset is valid ({len(records)} records).")
+                return 0
+            result = evaluate_dataset(
+                records,
+                model=args.model,
+                base_url=args.ollama_url,
+                timeout=args.timeout,
+            )
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+            return 0 if result["scored"] == result["processed"] else 1
+
         email_input = read_input(args.input)
-        input_schema = load_json_file(AGENT_DIR / "input.schema.json")
-        validate_document(email_input, input_schema, "Input")
         if args.validate_only:
+            input_schema = load_json_file(AGENT_DIR / "input.schema.json")
+            validate_document(email_input, input_schema, "Input")
             print("Input is valid.")
             return 0
 
-        result = analyze_email(email_input, args.model, args.ollama_url)
+        result = analyze_email(
+            email_input,
+            args.model,
+            args.ollama_url,
+            timeout=args.timeout,
+        )
     except AgentError as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

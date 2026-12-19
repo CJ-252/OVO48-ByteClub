@@ -23,6 +23,65 @@ class EmailAgentTests(unittest.TestCase):
     def test_example_input_matches_schema(self) -> None:
         app.validate_document(self.example_input, self.input_schema, "Input")
 
+    def test_dataset_records_are_mapped_without_label_annotations(self) -> None:
+        dataset = app.load_dataset(str(APP_DIR / "creator_02_scam.json"))
+        record = dataset[0]
+        mapped = app.dataset_record_to_input(record)
+
+        self.assertEqual(len(dataset), 12)
+        self.assertEqual(app.normalize_dataset_label(record["label"]), "spam")
+        self.assertNotIn("label", mapped)
+        self.assertNotIn("red_flags", mapped)
+        self.assertNotIn("difficulty", mapped)
+        self.assertEqual(mapped["email"]["authentication"]["spf"], "fail")
+        self.assertEqual(
+            mapped["email"]["links"][0]["url"],
+            record["links"][0]["actual_url"],
+        )
+
+    def test_all_three_sample_datasets_load_with_expected_labels(self) -> None:
+        datasets = {
+            "creator_01_legitimate.json": "legit",
+            "creator_02_scam.json": "spam",
+            "creator_03_spam.json": "spam",
+        }
+        for filename, expected_label in datasets.items():
+            with self.subTest(filename=filename):
+                records = app.load_dataset(str(APP_DIR / filename))
+                self.assertEqual(len(records), 12)
+                self.assertTrue(
+                    all(
+                        app.normalize_dataset_label(record["label"]) == expected_label
+                        for record in records
+                    )
+                )
+
+    def test_sample_mode_selects_examples_from_each_dataset(self) -> None:
+        records, filenames = app.load_sample_records(sample_count=2)
+
+        self.assertEqual(len(filenames), 3)
+        self.assertEqual(len(records), 6)
+        self.assertEqual(
+            [app.normalize_dataset_label(record["label"]) for record in records],
+            ["legit", "legit", "spam", "spam", "spam", "spam"],
+        )
+
+    def test_dataset_evaluation_reports_normalized_labels(self) -> None:
+        records = app.load_dataset(str(APP_DIR / "creator_02_scam.json"))[:1]
+        with patch.object(
+            app, "analyze_email", return_value={"label": "spam"}
+        ):
+            result = app.evaluate_dataset(
+                records,
+                model="qwen2.5:0.5b",
+                base_url="http://localhost:11434",
+                timeout=1,
+            )
+
+        self.assertEqual(result["scored"], 1)
+        self.assertEqual(result["accuracy"], 1.0)
+        self.assertEqual(result["confusion_matrix"]["spam"]["spam"], 1)
+
     def test_rejects_invalid_authentication_result(self) -> None:
         email_input = json.loads(json.dumps(self.example_input))
         email_input["email"]["authentication"]["spf"] = "maybe"
@@ -32,14 +91,14 @@ class EmailAgentTests(unittest.TestCase):
 
     def test_rejects_reply_for_spam(self) -> None:
         result = self.valid_result()
-        result["classification"]["label"] = "spam"
+        result["label"] = "spam"
 
         with self.assertRaisesRegex(app.AgentError, "not classified as legit"):
             app.parse_and_validate_output(json.dumps(result), self.output_schema)
 
     def test_rejects_draft_fields_when_reply_is_disabled(self) -> None:
         result = self.valid_result()
-        result["reply_draft"]["should_reply"] = False
+        result["should_reply"] = False
 
         with self.assertRaisesRegex(app.AgentError, "disabled draft"):
             app.parse_and_validate_output(json.dumps(result), self.output_schema)
@@ -47,7 +106,23 @@ class EmailAgentTests(unittest.TestCase):
     def test_accepts_valid_review_draft(self) -> None:
         result = self.valid_result()
         parsed = app.parse_and_validate_output(json.dumps(result), self.output_schema)
-        self.assertEqual(parsed["reply_draft"]["body"], "Yes, please send the replacement.")
+        self.assertEqual(parsed["reply_body"], "Yes, please send the replacement.")
+
+    def test_analyze_email_retries_once_when_model_output_is_invalid(self) -> None:
+        invalid_output = json.dumps({"classification": {}})
+        valid_output = json.dumps(self.valid_result())
+        with patch.object(
+            app, "call_ollama", side_effect=[invalid_output, valid_output]
+        ) as call_ollama:
+            result = app.analyze_email(
+                self.example_input,
+                model="qwen2.5:0.5b",
+                base_url="http://localhost:11434",
+            )
+
+        self.assertEqual(result["label"], "legit")
+        self.assertEqual(call_ollama.call_count, 2)
+        self.assertIn("correction", call_ollama.call_args.kwargs)
 
     def test_ollama_request_uses_selected_model_and_output_schema(self) -> None:
         content = json.dumps(self.valid_result())
@@ -72,6 +147,7 @@ class EmailAgentTests(unittest.TestCase):
         payload = json.loads(request.data.decode("utf-8"))
         self.assertEqual(payload["model"], "qwen2.5:0.5b")
         self.assertEqual(payload["format"], self.output_schema)
+        self.assertIn("Output JSON Schema", payload["messages"][0]["content"])
         self.assertEqual(output, content)
 
     def test_rejects_non_local_ollama_url(self) -> None:
@@ -81,32 +157,18 @@ class EmailAgentTests(unittest.TestCase):
     @staticmethod
     def valid_result() -> dict[str, object]:
         return {
-            "classification": {
-                "label": "legit",
-                "confidence": "high",
-                "rationale": "The supplied authentication checks passed.",
-                "signals": ["SPF, DKIM, and DMARC passed."],
-            },
-            "extracted_details": {
-                "sender_name": "Northstar Store Support",
-                "sender_address": "support@northstar.example",
-                "claimed_brand": "Northstar Store",
-                "subject": "Replacement for case 9042",
-                "email_type": "support",
-                "summary": "The sender offers a free replacement mug.",
-                "request": "Confirm whether to ship the replacement.",
-                "key_points": ["Case 9042", "Replacement is free"],
-                "dates": [],
-                "money": [],
-                "order_or_case_reference": "9042",
-                "links": [],
-            },
-            "reply_draft": {
-                "should_reply": True,
-                "subject": "Re: Replacement for case 9042",
-                "body": "Yes, please send the replacement.",
-                "review_notes": ["Review before sending."],
-            },
+            "label": "legit",
+            "confidence": "high",
+            "rationale": "The supplied authentication checks passed.",
+            "summary": "The sender offers a free replacement mug.",
+            "important_details": [
+                "Claimed brand: Northstar Store",
+                "Case reference: 9042",
+                "The replacement is free.",
+            ],
+            "should_reply": True,
+            "reply_subject": "Re: Replacement for case 9042",
+            "reply_body": "Yes, please send the replacement.",
         }
 
 
