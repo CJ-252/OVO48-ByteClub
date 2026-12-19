@@ -1,0 +1,7 @@
+accelerate>=1.0
+bitsandbytes>=0.44
+huggingface_hub>=0.26
+peft>=0.13
+torch>=2.4
+transformers>=4.45
+jsonschema>=4.21,<5

@@ -150,6 +150,54 @@ class EmailAgentTests(unittest.TestCase):
         self.assertIn("Output JSON Schema", payload["messages"][0]["content"])
         self.assertEqual(output, content)
 
+    def test_default_model_is_llama3_8b(self) -> None:
+        args = app.build_parser().parse_args(["--input", "-"])
+        self.assertEqual(args.model, "llama3:8b")
+
+    def test_classifier_disagreement_suppresses_reply_for_spam(self) -> None:
+        result = self.valid_result()
+        result["label"] = "legit"
+
+        combined = app.combine_classifier_result(result, "spam")
+
+        self.assertEqual(combined["label"], "spam")
+        self.assertEqual(combined["confidence"], "low")
+        self.assertFalse(combined["should_reply"])
+        self.assertIsNone(combined["reply_subject"])
+        self.assertIsNone(combined["reply_body"])
+        app.validate_document(combined, self.output_schema, "Combined model response")
+
+    def test_classifier_does_not_override_base_model_uncertainty(self) -> None:
+        result = self.valid_result()
+        result["label"] = "unsure"
+
+        combined = app.combine_classifier_result(result, "legit")
+
+        self.assertEqual(combined["label"], "unsure")
+        self.assertEqual(combined["confidence"], "low")
+
+    def test_analyze_email_uses_classifier_before_base_model(self) -> None:
+        content = json.dumps(self.valid_result())
+        with (
+            patch.object(app, "classify_email", return_value="spam") as classifier,
+            patch.object(app, "call_ollama", return_value=content),
+        ):
+            result = app.analyze_email(
+                self.example_input,
+                "llama3:8b",
+                "http://localhost:11434",
+                classifier_model="llama3:8b-email-classifier",
+            )
+
+        classifier.assert_called_once_with(
+            self.example_input,
+            "llama3:8b-email-classifier",
+            "http://localhost:11434",
+            timeout=app.REQUEST_TIMEOUT_SECONDS,
+        )
+        self.assertEqual(result["label"], "spam")
+        self.assertFalse(result["should_reply"])
+
     def test_rejects_non_local_ollama_url(self) -> None:
         with self.assertRaises(app.AgentError):
             app.require_loopback_url("https://example.com")
