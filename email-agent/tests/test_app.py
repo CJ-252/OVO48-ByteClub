@@ -91,6 +91,9 @@ class EmailAgentTests(unittest.TestCase):
         self.assertEqual(result["confusion_matrix"]["spam"]["spam"], 1)
         self.assertEqual(result["results"][0]["classified_as"], "spam")
         self.assertEqual(result["results"][0]["expected_label"], "spam")
+        self.assertEqual(result["per_class_metrics"]["spam"]["precision"], 1.0)
+        self.assertEqual(result["per_class_metrics"]["spam"]["recall"], 1.0)
+        self.assertEqual(result["few_shot_examples"], 4)
 
     def test_mixed_dataset_contains_all_three_review_labels(self) -> None:
         """The curated set should include the documented counts for each label."""
@@ -102,6 +105,22 @@ class EmailAgentTests(unittest.TestCase):
             for label in ("legit", "unsure", "spam")
         }
         self.assertEqual(counts, {"legit": 3, "unsure": 3, "spam": 6})
+
+    def test_few_shot_examples_have_valid_targets_and_hide_review_metadata(self) -> None:
+        """Only validated email inputs and expected answers are used as demonstrations."""
+        examples = app.load_few_shot_examples()
+
+        self.assertEqual(len(examples), 4)
+        self.assertEqual(
+            {example["expected_output"]["label"] for example in examples},
+            {"legit", "unsure", "spam"},
+        )
+        self.assertTrue(
+            all(
+                set(example) == {"input", "expected_output"}
+                for example in examples
+            )
+        )
 
     def test_rejects_invalid_authentication_result(self) -> None:
         """Input validation should reject unsupported authentication values."""
@@ -176,6 +195,37 @@ class EmailAgentTests(unittest.TestCase):
         self.assertEqual(payload["format"], self.output_schema)
         self.assertIn("Output JSON Schema", payload["messages"][0]["content"])
         self.assertEqual(output, content)
+
+    def test_ollama_request_includes_examples_but_not_their_notes(self) -> None:
+        """Few-shot prompt examples include email/answer pairs, not curator notes."""
+        content = json.dumps(self.valid_result())
+        response_body = json.dumps({"message": {"content": content}}).encode("utf-8")
+        response = Mock()
+        response.__enter__ = Mock(return_value=response)
+        response.__exit__ = Mock(return_value=False)
+        response.read.return_value = response_body
+        opener = Mock()
+        opener.open.return_value = response
+        examples = app.load_few_shot_examples()
+
+        with patch.object(app, "build_opener", return_value=opener):
+            app.call_ollama(
+                email_input=self.example_input,
+                model="qwen2.5:7b",
+                base_url="http://localhost:11434",
+                instructions="Test instructions",
+                output_schema=self.output_schema,
+                few_shot_examples=examples,
+            )
+
+        payload = json.loads(opener.open.call_args.args[0].data.decode("utf-8"))
+        messages = payload["messages"]
+        self.assertEqual(len(messages), 10)
+        self.assertEqual(messages[1]["role"], "user")
+        self.assertEqual(messages[2]["role"], "assistant")
+        self.assertIn('"label": "legit"', messages[2]["content"])
+        self.assertNotIn("review_note", json.dumps(messages))
+        self.assertNotIn("FS-LEGIT-001", json.dumps(messages))
 
     def test_rejects_non_local_ollama_url(self) -> None:
         """Remote Ollama URLs should be rejected to keep email local."""

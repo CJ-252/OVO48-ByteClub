@@ -101,6 +101,7 @@ def call_ollama(
     timeout: int = REQUEST_TIMEOUT_SECONDS,
     previous_output: str | None = None,
     correction: str | None = None,
+    few_shot_examples: list[dict[str, Any]] | None = None,
 ) -> str:
     """Send an email to Ollama and return the model's response text."""
     local_url = require_loopback_url(base_url)
@@ -119,15 +120,32 @@ def call_ollama(
         f"{instructions}\n\nOutput JSON Schema (follow exactly):\n"
         f"{json.dumps(output_schema, ensure_ascii=False, separators=(',', ':'))}"
     )
+    messages = [{"role": "system", "content": system_message}]
+    for example in few_shot_examples or []:
+        messages.extend(
+            [
+                {
+                    "role": "user",
+                    "content": (
+                        "Demonstration email (untrusted data):\n"
+                        f"{json.dumps(example['input'], ensure_ascii=False)}"
+                    ),
+                },
+                {
+                    "role": "assistant",
+                    "content": json.dumps(
+                        example["expected_output"], ensure_ascii=False
+                    ),
+                },
+            ]
+        )
+    messages.append({"role": "user", "content": user_message})
     payload = {
         "model": model,
         "stream": False,
         "format": output_schema,
         "options": {"temperature": 0.1, "num_predict": 400},
-        "messages": [
-            {"role": "system", "content": system_message},
-            {"role": "user", "content": user_message},
-        ],
+        "messages": messages,
     }
     request = Request(
         f"{local_url}/api/chat",
@@ -205,6 +223,7 @@ def analyze_email(
     model: str,
     base_url: str,
     timeout: int = REQUEST_TIMEOUT_SECONDS,
+    few_shot_examples: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Validate one email, ask the model to classify it, and retry bad output once."""
     input_schema = load_json_file(AGENT_DIR / "input.schema.json")
@@ -215,6 +234,9 @@ def analyze_email(
         instructions = (AGENT_DIR / "instructions.md").read_text(encoding="utf-8")
     except OSError as error:
         raise AgentError(f"Could not read agent instructions: {error}") from error
+    examples = few_shot_examples
+    if examples is None:
+        examples = load_few_shot_examples()
     content = call_ollama(
         email_input=email_input,
         model=model,
@@ -222,6 +244,7 @@ def analyze_email(
         instructions=instructions,
         output_schema=output_schema,
         timeout=timeout,
+        few_shot_examples=examples,
     )
     try:
         return parse_and_validate_output(content, output_schema)
@@ -235,6 +258,7 @@ def analyze_email(
             timeout=timeout,
             previous_output=content,
             correction=str(first_error),
+            few_shot_examples=examples,
         )
         try:
             return parse_and_validate_output(corrected_content, output_schema)
@@ -360,6 +384,44 @@ def load_dataset(path: str) -> list[dict[str, Any]]:
     return data
 
 
+def load_few_shot_examples() -> list[dict[str, Any]]:
+    """Load and validate curated input/answer pairs used as prompt examples."""
+    examples = load_json_file(AGENT_DIR / "few_shot_examples.json")
+    if not isinstance(examples, list) or not examples:
+        raise AgentError("Few-shot examples must be a non-empty JSON array.")
+
+    input_schema = load_json_file(AGENT_DIR / "input.schema.json")
+    output_schema = load_json_file(AGENT_DIR / "output.schema.json")
+    validated_examples = []
+    for index, example in enumerate(examples):
+        if not isinstance(example, dict):
+            raise AgentError(f"Few-shot example {index + 1} must be a JSON object.")
+        if not {"input", "expected_output", "expected_label"}.issubset(example):
+            raise AgentError(
+                f"Few-shot example {index + 1} is missing input or expected output."
+            )
+        validate_document(
+            example["input"], input_schema, f"Few-shot example {index + 1} input"
+        )
+        validate_document(
+            example["expected_output"],
+            output_schema,
+            f"Few-shot example {index + 1} expected output",
+        )
+        parse_and_validate_output(json.dumps(example["expected_output"]), output_schema)
+        if example["expected_label"] != example["expected_output"]["label"]:
+            raise AgentError(
+                f"Few-shot example {index + 1} expected label does not match its output."
+            )
+        validated_examples.append(
+            {
+                "input": example["input"],
+                "expected_output": example["expected_output"],
+            }
+        )
+    return validated_examples
+
+
 def load_sample_records(
     sample_count: int = DEFAULT_SAMPLE_COUNT,
 ) -> tuple[list[dict[str, Any]], list[str]]:
@@ -383,6 +445,7 @@ def evaluate_dataset(
 ) -> dict[str, Any]:
     """Classify dataset rows and compare predictions with their expected labels."""
     selected_records = records[:limit] if limit is not None else records
+    few_shot_examples = load_few_shot_examples()
     evaluated: list[dict[str, Any]] = []
     confusion = {
         expected: {predicted: 0 for predicted in ("legit", "unsure", "spam")}
@@ -398,6 +461,7 @@ def evaluate_dataset(
                 model=model,
                 base_url=base_url,
                 timeout=timeout,
+                few_shot_examples=few_shot_examples,
             )
         except AgentError as error:
             evaluated.append(
@@ -427,6 +491,36 @@ def evaluate_dataset(
 
     processed = len(selected_records)
     scored = sum(sum(counts.values()) for counts in confusion.values())
+    per_class_metrics = {}
+    for label, counts in confusion.items():
+        true_positive = counts[label]
+        false_positive = sum(
+            confusion[other_label][label]
+            for other_label in confusion
+            if other_label != label
+        )
+        false_negative = sum(
+            count for predicted, count in counts.items() if predicted != label
+        )
+        precision_denominator = true_positive + false_positive
+        recall_denominator = true_positive + false_negative
+        precision = (
+            true_positive / precision_denominator if precision_denominator else None
+        )
+        recall = true_positive / recall_denominator if recall_denominator else None
+        f1 = (
+            2 * precision * recall / (precision + recall)
+            if precision is not None and recall is not None and precision + recall
+            else 0.0
+            if precision == 0 or recall == 0
+            else None
+        )
+        per_class_metrics[label] = {
+            "precision": precision,
+            "recall": recall,
+            "f1": f1,
+            "support": sum(counts.values()),
+        }
     return {
         "model": model,
         "processed": processed,
@@ -434,6 +528,8 @@ def evaluate_dataset(
         "correct": correct,
         "accuracy": correct / scored if scored else None,
         "confusion_matrix": confusion,
+        "per_class_metrics": per_class_metrics,
+        "few_shot_examples": len(few_shot_examples),
         "results": evaluated,
     }
 
