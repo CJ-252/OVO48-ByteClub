@@ -243,6 +243,7 @@ def normalize_dataset_label(label: Any) -> str:
         "phishing": "spam",
         "scam": "spam",
         "spam": "spam",
+        "unsure": "unsure",
     }
     if not isinstance(label, str) or label not in labels:
         raise AgentError(f"Unsupported dataset label: {label!r}")
@@ -371,7 +372,7 @@ def evaluate_dataset(
     evaluated: list[dict[str, Any]] = []
     confusion = {
         expected: {predicted: 0 for predicted in ("legit", "unsure", "spam")}
-        for expected in ("legit", "spam")
+        for expected in ("legit", "unsure", "spam")
     }
     correct = 0
 
@@ -389,6 +390,8 @@ def evaluate_dataset(
                 {
                     "id": record["id"],
                     "expected_label": expected,
+                    "classified_as": None,
+                    "correct": None,
                     "error": str(error),
                 }
             )
@@ -402,7 +405,7 @@ def evaluate_dataset(
             {
                 "id": record["id"],
                 "expected_label": expected,
-                "predicted_label": predicted,
+                "classified_as": predicted,
                 "correct": is_correct,
                 "result": result,
             }

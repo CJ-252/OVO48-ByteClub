@@ -81,6 +81,18 @@ class EmailAgentTests(unittest.TestCase):
         self.assertEqual(result["scored"], 1)
         self.assertEqual(result["accuracy"], 1.0)
         self.assertEqual(result["confusion_matrix"]["spam"]["spam"], 1)
+        self.assertEqual(result["results"][0]["classified_as"], "spam")
+        self.assertEqual(result["results"][0]["expected_label"], "spam")
+
+    def test_mixed_dataset_contains_all_three_review_labels(self) -> None:
+        records = app.load_dataset(str(APP_DIR / "creator_mixed_review.json"))
+
+        self.assertEqual(len(records), 12)
+        counts = {
+            label: sum(record["label"] == label for record in records)
+            for label in ("legit", "unsure", "spam")
+        }
+        self.assertEqual(counts, {"legit": 3, "unsure": 3, "spam": 6})
 
     def test_rejects_invalid_authentication_result(self) -> None:
         email_input = json.loads(json.dumps(self.example_input))

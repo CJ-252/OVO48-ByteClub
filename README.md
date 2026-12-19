@@ -38,3 +38,11 @@ py email-agent\app.py --samples
 ```
 
 Add `--limit 1` to sample one email from each dataset. To evaluate all records in a specific dataset, use `--dataset email-agent\creator_02_scam.json` (and substitute the other dataset names as needed). Add `--validate-only` to check sample data without running the model. Results include each model prediction, expected dataset label, and a confusion matrix. `scam` is compared as `spam` to match the app's three labels. Dataset annotations such as labels, categories, and red flags are kept out of the model input. These examples exercise and evaluate the prompt; they do not train or fine-tune the Qwen model. Marketing preferences are unknown for the sample emails, so promotional messages may appropriately be classified as `unsure`.
+
+For a balanced review set with `legit`, `spam`/scam, and `unsure` labels, run:
+
+```powershell
+py email-agent\app.py --dataset email-agent\creator_mixed_review.json
+```
+
+This curated 12-email set has three `legit`, six `spam`/scam, and three `unsure` examples. The `unsure` cases include plausible outreach with missing sender-authentication evidence and promotional mail without known recipient preferences. The review reasons and source-example IDs are metadata only; they are not sent to the model.
