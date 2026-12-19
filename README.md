@@ -1,6 +1,9 @@
 # OVO48-ByteClub
-Track 1 - 5 minute sort and reply. 
+Track 1 - Reply in 5 minutes: Classify incoming brand email, extract deal details and draft a reply.
+
+
 Synthetic datasets creator 01, 02, and 03 authored by Cindy(xcindyyyx). 
+
 Mixed dataset authored by Cheyenne(CJ-252). 
 
 ## Email triage agent
