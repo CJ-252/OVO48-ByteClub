@@ -3,7 +3,7 @@ Track 1 - 5 minute
 
 ## Email triage agent
 
-The local command-line app in [`email-agent/`](./email-agent/) uses Ollama and `qwen2.5:0.5b` by default. It classifies email you provide, returns a summary and `important_details`, and may prepare a reply draft for review. It does **not** connect to or monitor a mailbox and never sends email.
+The local command-line app in [`email-agent/`](./email-agent/) uses Ollama and `qwen2.5:7b` by default. It classifies email you provide, returns a summary and `important_details`, and may prepare a reply draft for review. It does **not** connect to or monitor a mailbox and never sends email.
 
 ### Requirements and setup (Windows PowerShell)
 
@@ -11,11 +11,11 @@ The local command-line app in [`email-agent/`](./email-agent/) uses Ollama and `
 - From the repository root, download the default model and install the app dependency:
 
   ```powershell
-  ollama pull qwen2.5:0.5b
+  ollama pull qwen2.5:7b
   py -m pip install -r email-agent\requirements.txt
   ```
 
-- Start the Ollama desktop app/service. Confirm `ollama list` shows `qwen2.5:0.5b`.
+- Start the Ollama desktop app/service. Confirm `ollama list` shows `qwen2.5:7b`.
 
 ### Classify one email
 
@@ -41,7 +41,7 @@ You can also pipe JSON to `--input -`:
 Get-Content -Raw email-agent\example-input.json | py email-agent\app.py --input -
 ```
 
-Optional settings include `--model qwen2.5:7b`, `--ollama-url http://localhost:11434`, and `--timeout 300`. The Ollama URL must be a loopback address so email stays on this device.
+Optional settings include `--model <ollama-model-tag>`, `--ollama-url http://localhost:11434`, and `--timeout 300`. The Ollama URL must be a loopback address so email stays on this device.
 
 ### Evaluate the sample datasets
 

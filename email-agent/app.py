@@ -17,7 +17,7 @@ from jsonschema import ValidationError, validate
 
 
 AGENT_DIR = Path(__file__).resolve().parent
-DEFAULT_MODEL = "qwen2.5:0.5b"
+DEFAULT_MODEL = "qwen2.5:7b"
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 REQUEST_TIMEOUT_SECONDS = 300
 DEFAULT_SAMPLE_COUNT = 2

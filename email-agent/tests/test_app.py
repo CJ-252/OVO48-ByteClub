@@ -81,7 +81,7 @@ class EmailAgentTests(unittest.TestCase):
         ):
             result = app.evaluate_dataset(
                 records,
-                model="qwen2.5:0.5b",
+                model="qwen2.5:7b",
                 base_url="http://localhost:11434",
                 timeout=1,
             )
@@ -142,7 +142,7 @@ class EmailAgentTests(unittest.TestCase):
         ) as call_ollama:
             result = app.analyze_email(
                 self.example_input,
-                model="qwen2.5:0.5b",
+                model="qwen2.5:7b",
                 base_url="http://localhost:11434",
             )
 
@@ -164,7 +164,7 @@ class EmailAgentTests(unittest.TestCase):
         with patch.object(app, "build_opener", return_value=opener):
             output = app.call_ollama(
                 email_input=self.example_input,
-                model="qwen2.5:0.5b",
+                model="qwen2.5:7b",
                 base_url="http://localhost:11434",
                 instructions="Test instructions",
                 output_schema=self.output_schema,
@@ -172,7 +172,7 @@ class EmailAgentTests(unittest.TestCase):
 
         request = opener.open.call_args.args[0]
         payload = json.loads(request.data.decode("utf-8"))
-        self.assertEqual(payload["model"], "qwen2.5:0.5b")
+        self.assertEqual(payload["model"], "qwen2.5:7b")
         self.assertEqual(payload["format"], self.output_schema)
         self.assertIn("Output JSON Schema", payload["messages"][0]["content"])
         self.assertEqual(output, content)
