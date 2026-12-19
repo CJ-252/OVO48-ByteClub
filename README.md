@@ -3,46 +3,63 @@ Track 1 - 5 minute
 
 ## Email triage agent
 
-The local command-line app is in [`email-agent/`](./email-agent/). It uses Ollama with `qwen2.5:0.5b` by default, classifies an email, extracts useful details, and prints a draft for review. It does not connect to a mailbox or send messages.
+The local command-line app in [`email-agent/`](./email-agent/) uses Ollama and `qwen2.5:0.5b` by default. It classifies email you provide, returns a summary and `important_details`, and may prepare a reply draft for review. It does **not** connect to or monitor a mailbox and never sends email.
 
-### Run locally on Windows
+### Requirements and setup (Windows PowerShell)
 
-1. Install Ollama, then download the model:
+- Install Ollama and Python 3.10 or later.
+- From the repository root, download the default model and install the app dependency:
 
-   ```powershell
-   ollama pull qwen2.5:0.5b
-   ```
+  ```powershell
+  ollama pull qwen2.5:0.5b
+  py -m pip install -r email-agent\requirements.txt
+  ```
 
-2. Install the Python dependency:
+- Start the Ollama desktop app/service. Confirm `ollama list` shows `qwen2.5:0.5b`.
 
-   ```powershell
-   py -m pip install -r email-agent\requirements.txt
-   ```
+### Classify one email
 
-3. Copy and edit [`example-input.json`](./email-agent/example-input.json), including sender-authentication results when available and your `recipient_context` if you want a reply draft.
+Copy [`example-input.json`](./email-agent/example-input.json) to a new file and edit the email, sender-authentication results, marketing preference, and optional `recipient_context`. Use `unknown` when an authentication result or marketing preference is not known; do not guess.
 
-4. Run the app:
+Run it from the repository root:
 
-   ```powershell
-   py email-agent\app.py --input email-agent\example-input.json
-   ```
+```powershell
+py email-agent\app.py --input email-agent\example-input.json
+```
 
-Use `--validate-only` to check an input file without calling Ollama. You can also pass `--input -` to read JSON from standard input. The app only connects to a loopback Ollama URL, validates model output against [`output.schema.json`](./email-agent/output.schema.json), retries once if the response is malformed, and rejects drafts for `spam` or `unsure` classifications.
+The output JSON contains the label (`legit`, `unsure`, or `spam`), confidence, rationale, summary, a free-text `important_details` list, and any reply draft. Drafting is only for useful replies to messages classified as `legit`; review drafts yourself. The app validates model output, retries once when it is malformed, and rejects drafts for `unsure` or `spam`.
 
-### Try the labeled sample datasets
+Validate input without running the model:
 
-The three sample datasets contain 12 legitimate creator/business emails, 12 creator-related scams, and 12 spam emails. Run a small six-email sample (two from each dataset) with:
+```powershell
+py email-agent\app.py --input email-agent\example-input.json --validate-only
+```
+
+You can also pipe JSON to `--input -`:
+
+```powershell
+Get-Content -Raw email-agent\example-input.json | py email-agent\app.py --input -
+```
+
+Optional settings include `--model qwen2.5:7b`, `--ollama-url http://localhost:11434`, and `--timeout 300`. The Ollama URL must be a loopback address so email stays on this device.
+
+### Evaluate the sample datasets
+
+Run six examples—two from each of the original 12-message datasets:
 
 ```powershell
 py email-agent\app.py --samples
 ```
 
-Add `--limit 1` to sample one email from each dataset. To evaluate all records in a specific dataset, use `--dataset email-agent\creator_02_scam.json` (and substitute the other dataset names as needed). Add `--validate-only` to check sample data without running the model. Results include each model prediction, expected dataset label, and a confusion matrix. `scam` is compared as `spam` to match the app's three labels. Dataset annotations such as labels, categories, and red flags are kept out of the model input. These examples exercise and evaluate the prompt; they do not train or fine-tune the Qwen model. Marketing preferences are unknown for the sample emails, so promotional messages may appropriately be classified as `unsure`.
-
-For a balanced review set with `legit`, `spam`/scam, and `unsure` labels, run:
+Use `--limit 1` with `--samples` for one example from each source dataset. To evaluate a whole dataset, use `--dataset` with one of:
 
 ```powershell
+py email-agent\app.py --dataset email-agent\creator_01_legitimate.json
+py email-agent\app.py --dataset email-agent\creator_02_scam.json
+py email-agent\app.py --dataset email-agent\creator_03_spam.json
 py email-agent\app.py --dataset email-agent\creator_mixed_review.json
 ```
 
-This curated 12-email set has three `legit`, six `spam`/scam, and three `unsure` examples. The `unsure` cases include plausible outreach with missing sender-authentication evidence and promotional mail without known recipient preferences. The review reasons and source-example IDs are metadata only; they are not sent to the model.
+Add `--limit 2` to `--dataset` to evaluate only its first two records, or add `--validate-only` to validate the dataset without model inference. Results show `classified_as` beside `expected_label`, per-record correctness, and a confusion matrix. Model failures appear as errors and are not counted as predictions. Dataset labels, source IDs, and review reasons are not sent to the model. In the mixed set, `scam` cases use the app's `spam` label; its current label mix is 3 legit, 6 spam/scam, and 3 unsure.
+
+The sample datasets evaluate the prompt; they do not train or fine-tune Qwen. The small default model can misclassify messages or return malformed output, so treat results as experimental and review every classification and draft.

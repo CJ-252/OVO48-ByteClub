@@ -14,16 +14,21 @@ import app
 
 
 class EmailAgentTests(unittest.TestCase):
+    """Check input/output contracts, dataset handling, and safe reply behavior."""
+
     @classmethod
     def setUpClass(cls) -> None:
+        """Load shared schemas and the example input once for all tests."""
         cls.input_schema = app.load_json_file(APP_DIR / "input.schema.json")
         cls.output_schema = app.load_json_file(APP_DIR / "output.schema.json")
         cls.example_input = app.load_json_file(APP_DIR / "example-input.json")
 
     def test_example_input_matches_schema(self) -> None:
+        """The documented example should satisfy the input contract."""
         app.validate_document(self.example_input, self.input_schema, "Input")
 
     def test_dataset_records_are_mapped_without_label_annotations(self) -> None:
+        """Dataset labels and red-flag annotations must not leak to the model."""
         dataset = app.load_dataset(str(APP_DIR / "creator_02_scam.json"))
         record = dataset[0]
         mapped = app.dataset_record_to_input(record)
@@ -40,6 +45,7 @@ class EmailAgentTests(unittest.TestCase):
         )
 
     def test_all_three_sample_datasets_load_with_expected_labels(self) -> None:
+        """Each source dataset should map its original labels consistently."""
         datasets = {
             "creator_01_legitimate.json": "legit",
             "creator_02_scam.json": "spam",
@@ -57,6 +63,7 @@ class EmailAgentTests(unittest.TestCase):
                 )
 
     def test_sample_mode_selects_examples_from_each_dataset(self) -> None:
+        """Sample mode should select the requested number from every source."""
         records, filenames = app.load_sample_records(sample_count=2)
 
         self.assertEqual(len(filenames), 3)
@@ -67,6 +74,7 @@ class EmailAgentTests(unittest.TestCase):
         )
 
     def test_dataset_evaluation_reports_normalized_labels(self) -> None:
+        """Evaluation should report a prediction beside its normalized target."""
         records = app.load_dataset(str(APP_DIR / "creator_02_scam.json"))[:1]
         with patch.object(
             app, "analyze_email", return_value={"label": "spam"}
@@ -85,6 +93,7 @@ class EmailAgentTests(unittest.TestCase):
         self.assertEqual(result["results"][0]["expected_label"], "spam")
 
     def test_mixed_dataset_contains_all_three_review_labels(self) -> None:
+        """The curated set should include the documented counts for each label."""
         records = app.load_dataset(str(APP_DIR / "creator_mixed_review.json"))
 
         self.assertEqual(len(records), 12)
@@ -95,6 +104,7 @@ class EmailAgentTests(unittest.TestCase):
         self.assertEqual(counts, {"legit": 3, "unsure": 3, "spam": 6})
 
     def test_rejects_invalid_authentication_result(self) -> None:
+        """Input validation should reject unsupported authentication values."""
         email_input = json.loads(json.dumps(self.example_input))
         email_input["email"]["authentication"]["spf"] = "maybe"
 
@@ -102,6 +112,7 @@ class EmailAgentTests(unittest.TestCase):
             app.validate_document(email_input, self.input_schema, "Input")
 
     def test_rejects_reply_for_spam(self) -> None:
+        """A spam classification must never be allowed to keep a reply draft."""
         result = self.valid_result()
         result["label"] = "spam"
 
@@ -109,6 +120,7 @@ class EmailAgentTests(unittest.TestCase):
             app.parse_and_validate_output(json.dumps(result), self.output_schema)
 
     def test_rejects_draft_fields_when_reply_is_disabled(self) -> None:
+        """Disabled drafts must not contain a subject or body."""
         result = self.valid_result()
         result["should_reply"] = False
 
@@ -116,11 +128,13 @@ class EmailAgentTests(unittest.TestCase):
             app.parse_and_validate_output(json.dumps(result), self.output_schema)
 
     def test_accepts_valid_review_draft(self) -> None:
+        """A valid draft for a legitimate email should pass output validation."""
         result = self.valid_result()
         parsed = app.parse_and_validate_output(json.dumps(result), self.output_schema)
         self.assertEqual(parsed["reply_body"], "Yes, please send the replacement.")
 
     def test_analyze_email_retries_once_when_model_output_is_invalid(self) -> None:
+        """Invalid model output gets one correction attempt before returning."""
         invalid_output = json.dumps({"classification": {}})
         valid_output = json.dumps(self.valid_result())
         with patch.object(
@@ -137,6 +151,7 @@ class EmailAgentTests(unittest.TestCase):
         self.assertIn("correction", call_ollama.call_args.kwargs)
 
     def test_ollama_request_uses_selected_model_and_output_schema(self) -> None:
+        """The Ollama request should use the selected model and output contract."""
         content = json.dumps(self.valid_result())
         response_body = json.dumps({"message": {"content": content}}).encode("utf-8")
         response = Mock()
@@ -163,11 +178,13 @@ class EmailAgentTests(unittest.TestCase):
         self.assertEqual(output, content)
 
     def test_rejects_non_local_ollama_url(self) -> None:
+        """Remote Ollama URLs should be rejected to keep email local."""
         with self.assertRaises(app.AgentError):
             app.require_loopback_url("https://example.com")
 
     @staticmethod
     def valid_result() -> dict[str, object]:
+        """Build a compact, schema-valid model response for unit tests."""
         return {
             "label": "legit",
             "confidence": "high",
