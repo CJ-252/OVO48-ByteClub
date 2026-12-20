@@ -6,10 +6,6 @@ Synthetic datasets creator 01, 02, and 03 authored by Cindy(xcindyyyx).
 
 Mixed dataset authored by Cheyenne(CJ-252). 
 
-# Build Process 
-
-Used VS-Code with Copilot to aid in build. Started by building the example datasets, then building the agent that classifies them and the rules it follows. The added the feature to draft replies to any email marked as "legit". It currently only classifies emails from the sample data and does not connect to an actual email for privacy purposes.
-
 ## Creator Inbox: what it is and why
 
 **Creator Inbox** reads your Gmail, sorts your newest ~100 emails into **Brand Deals**, **Phishing** and **Spam** (everything else is "Other legitimate mail"), and writes a reply draft for each real brand deal. Each card shows the brand and the offer; click one to see the editable draft, why it was sorted that way, and the original email with its images.
