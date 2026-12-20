@@ -6,6 +6,8 @@ Synthetic datasets creator 01, 02, and 03 authored by Cindy(xcindyyyx).
 
 Mixed dataset authored by Cheyenne(CJ-252). 
 
+FrontEnd and Training the model by Sehaj(Aris2159).
+
 ## Creator Inbox: what it is and why
 
 **Creator Inbox** reads your Gmail, sorts your newest ~100 emails into **Brand Deals**, **Phishing** and **Spam** (everything else is "Other legitimate mail"), and writes a reply draft for each real brand deal. Each card shows the brand and the offer; click one to see the editable draft, why it was sorted that way, and the original email with its images.
