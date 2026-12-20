@@ -122,3 +122,17 @@ dl.headers dt { color: var(--muted); } dl.headers dd { margin: 0; word-break: br
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Long words and URLs wrap onto a new line instead of widening the page. */
+main, .card, .detail, section.block, .drawer { min-width: 0; }
+.card, .card .brand, .card .offer, .note, .text, .offer-line, .muted, ul.reasons li, dl.headers dd, .field, .hero,
+.drawer, .toast, .sent-note, .empty { overflow-wrap: anywhere; word-break: break-word; }
+.card .meta { overflow-wrap: anywhere; text-overflow: clip; white-space: normal; }
+.card .row > * { min-width: 0; }
+.text { max-width: 100%; }
+html, body { max-width: 100%; overflow-x: hidden; }
+dl.headers { grid-template-columns: max-content minmax(0, 1fr); }
+dl.headers dt { white-space: nowrap; }
+.top { flex-wrap: wrap; gap: .6rem; }
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.actions { min-width: 0; }
