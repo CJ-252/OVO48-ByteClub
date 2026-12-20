@@ -4,7 +4,7 @@ Track 1 - Reply in 5 minutes: Classify incoming brand email, extract deal detail
 
 Synthetic datasets creator 01, 02, and 03 authored by Cindy(xcindyyyx). 
 
-Mixed dataset authored by Cheyenne(CJ-252). 
+Backend and agent rules, as well as Mixed dataset authored by Cheyenne(CJ-252). 
 
 FrontEnd and Training the model by Sehaj(Aris2159).
 
