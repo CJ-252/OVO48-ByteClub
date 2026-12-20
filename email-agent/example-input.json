@@ -1,0 +1,21 @@
+{
+  "email": {
+    "from_name": "Northstar Store Support",
+    "from_address": "support@northstar.example",
+    "reply_to": "support@northstar.example",
+    "subject": "Replacement for case 9042",
+    "received_at": "2026-12-18T10:00:00-05:00",
+    "body_text": "Hello, we can send a replacement for the blue mug in case 9042 at no charge. Please reply to confirm that you would like us to ship it to the address we have on file.",
+    "authentication": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "pass"
+    },
+    "links": [],
+    "attachments": []
+  },
+  "recipient_preferences": {
+    "marketing_email": "unknown"
+  },
+  "recipient_context": "I want the replacement shipped to the same address on file."
+}

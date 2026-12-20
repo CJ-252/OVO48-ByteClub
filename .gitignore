@@ -1,0 +1,9 @@
+**/__pycache__/
+email-agent/.venv/
+email-agent/models/
+email-agent/.cache/
+email-agent/gmail/
+.env
+.env.*
+!.env.example
+email-agent/outbox/

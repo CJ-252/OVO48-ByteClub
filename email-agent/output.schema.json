@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Email Triage Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "label",
+    "confidence",
+    "rationale",
+    "summary",
+    "important_details",
+    "should_reply",
+    "reply_subject",
+    "reply_body"
+  ],
+  "properties": {
+    "label": {
+      "type": "string",
+      "enum": [
+        "legit",
+        "unsure",
+        "spam"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "important_details": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "should_reply": {
+      "type": "boolean"
+    },
+    "reply_subject": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reply_body": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

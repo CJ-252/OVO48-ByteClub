@@ -1,0 +1,14 @@
+{
+  "model": "llama3:8b",
+  "date": "2026-12-19",
+  "train": {
+    "correct": 45,
+    "total": 50,
+    "accuracy": 0.9
+  },
+  "test": {
+    "correct": 18,
+    "total": 22,
+    "accuracy": 0.818
+  }
+}

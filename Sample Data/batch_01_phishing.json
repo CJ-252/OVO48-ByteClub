@@ -1,0 +1,268 @@
+[
+  {
+    "id": "PH-0001",
+    "label": "phishing",
+    "category": "account suspended",
+    "brand_impersonated_or_sender": "Harborline Bank",
+    "sender_display_name": "Harborline Security",
+    "sender_address": "alerts@harborline-secure[.]invalid",
+    "reply_to": "support@harborline-verify[.]invalid",
+    "recipient_name": "Daniel",
+    "subject": "Your Harborline account has been limited",
+    "body": "Hello Daniel,\n\nWe noticed sign-in attempts from a device we do not recognize, so we placed a temporary limit on your Harborline Bank account ending 4471. Until you confirm it was you, transfers and card payments are paused.\n\nPlease review the recent activity and restore full access within 24 hours. If we do not hear back, the limit stays in place for your protection.\n\nReview activity: hxxps://harborline-secure[.]invalid/restore?case=HB-55820\n\nThank you,\nMarcus Feld\nFraud Operations, Harborline Bank\nCase reference HB-55820",
+    "links": [
+      { "display_text": "Review activity", "actual_url": "hxxps://harborline-secure[.]invalid/restore?case=HB-55820" }
+    ],
+    "attachments": [],
+    "amount_mentioned": null,
+    "team_or_person_named": "Marcus Feld, Fraud Operations",
+    "urgency_level": "high",
+    "auth_results": { "spf": "fail", "dkim": "fail", "dmarc": "fail" },
+    "red_flags": ["lookalike domain", "reply-to mismatch", "artificial 24-hour deadline", "generic greeting with real-looking account tail"],
+    "difficulty": "easy"
+  },
+  {
+    "id": "PH-0002",
+    "label": "phishing",
+    "category": "password expiry",
+    "brand_impersonated_or_sender": "Cloudvault",
+    "sender_display_name": "Cloudvault IT",
+    "sender_address": "no-reply@cloudvault-notice[.]invalid",
+    "reply_to": null,
+    "recipient_name": "r.okafor",
+    "subject": "Password expires today - action needed",
+    "body": "Hi r.okafor,\n\nYour Cloudvault password is set to expire at end of day. To avoid losing access to shared drives and your mailbox, keep your current password by confirming it through the portal below.\n\nKeep current password: hxxps://cloudvault-notice[.]invalid/pwd/keep\n\nThis is an automated message from the identity team. If the button does not load, copy the link into your browser.\n\nRegards,\nCloudvault Identity Services\nTicket IDS-20714",
+    "links": [
+      { "display_text": "Keep current password", "actual_url": "hxxps://cloudvault-notice[.]invalid/pwd/keep" }
+    ],
+    "attachments": [],
+    "amount_mentioned": null,
+    "team_or_person_named": "Cloudvault Identity Services",
+    "urgency_level": "high",
+    "auth_results": { "spf": "pass", "dkim": "fail", "dmarc": "fail" },
+    "red_flags": ["lookalike domain", "credential capture via 'keep password'", "same-day pressure"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "PH-0003",
+    "label": "phishing",
+    "category": "fake invoice",
+    "brand_impersonated_or_sender": "Tandem Freelance",
+    "sender_display_name": "Tandem Billing",
+    "sender_address": "billing@tandem-freelance[.]invalid",
+    "reply_to": "accounts@tandem-pay[.]invalid",
+    "recipient_name": null,
+    "subject": "Invoice 2026-1184 past due",
+    "body": "Hello,\n\nOur records show invoice 2026-1184 for $1,340.00 remains unpaid. The work was delivered on November 29 and payment was due December 13. A late fee of $45 applies after today.\n\nThe invoice and payment options are attached. You can also settle online at the link below.\n\nPay invoice: hxxps://tandem-pay[.]invalid/i/2026-1184\n\nIf this has already been paid, please forward the remittance so we can close it out.\n\nBest,\nLena Portela\nAccounts Receivable, Tandem Freelance",
+    "links": [
+      { "display_text": "Pay invoice", "actual_url": "hxxps://tandem-pay[.]invalid/i/2026-1184" }
+    ],
+    "attachments": [
+      { "filename": "Invoice_2026-1184.html", "type": "text/html" }
+    ],
+    "amount_mentioned": "$1,340.00",
+    "team_or_person_named": "Lena Portela, Accounts Receivable",
+    "urgency_level": "medium",
+    "auth_results": { "spf": "pass", "dkim": "pass", "dmarc": "none" },
+    "red_flags": ["reply-to on different domain", "HTML attachment", "payment link to off-brand domain", "unexpected invoice"],
+    "difficulty": "hard"
+  },
+  {
+    "id": "PH-0004",
+    "label": "phishing",
+    "category": "payroll/direct-deposit change",
+    "brand_impersonated_or_sender": "Peakline Payroll",
+    "sender_display_name": "Angela Reyes (HR)",
+    "sender_address": "a.reyes@peakline-hr[.]invalid",
+    "reply_to": null,
+    "recipient_name": "Sam",
+    "subject": "Quick one re: your deposit details",
+    "body": "Hi Sam,\n\nHope your week is going well. We are updating banking details ahead of the December 31 pay run and I want to make sure yours is current. Could you confirm or update your direct deposit account through the self-service page today?\n\nUpdate deposit: hxxps://peakline-hr[.]invalid/ess/deposit\n\nIf everything is unchanged you can still click through and submit to confirm, that way nothing gets held up. Appreciate it.\n\nThanks,\nAngela Reyes\nPeople Operations, Peakline\next. 555-0142",
+    "links": [
+      { "display_text": "Update deposit", "actual_url": "hxxps://peakline-hr[.]invalid/ess/deposit" }
+    ],
+    "attachments": [],
+    "amount_mentioned": null,
+    "team_or_person_named": "Angela Reyes, People Operations",
+    "urgency_level": "medium",
+    "auth_results": { "spf": "pass", "dkim": "pass", "dmarc": "fail" },
+    "red_flags": ["direct-deposit change request", "friendly low-key tone", "lookalike HR domain", "push to submit even if unchanged"],
+    "difficulty": "hard"
+  },
+  {
+    "id": "PH-0005",
+    "label": "phishing",
+    "category": "executive gift-card request",
+    "brand_impersonated_or_sender": "internal (CEO impersonation)",
+    "sender_display_name": "David Hauser",
+    "sender_address": "david.hauser.ceo@gmail-corp[.]invalid",
+    "reply_to": "davidh.exec@gmail-corp[.]invalid",
+    "recipient_name": "Priya",
+    "subject": "Are you at your desk?",
+    "body": "Priya,\n\nI'm tied up in back-to-back meetings and can't take calls. I need your help with a small task for a client appreciation thing. Can you pick up four gift cards, $200 each, $800 total? I'll reimburse through expenses.\n\nOnce you have them, scratch the backs and send me the codes by reply. Keep this between us for now, I want it to be a surprise for the team.\n\nLet me know if you can do this in the next hour.\n\nSent from my phone\nDavid",
+    "links": [],
+    "attachments": [],
+    "amount_mentioned": "$800.00",
+    "team_or_person_named": "David Hauser (claimed CEO)",
+    "urgency_level": "high",
+    "auth_results": { "spf": "none", "dkim": "none", "dmarc": "none" },
+    "red_flags": ["display name spoof", "free-mail lookalike domain", "secrecy request", "gift-card code request", "urgency without verifiable channel"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "PH-0006",
+    "label": "phishing",
+    "category": "package delivery",
+    "brand_impersonated_or_sender": "Summit Parcel",
+    "sender_display_name": "Summit Parcel Delivery",
+    "sender_address": "track@summit-parcel-notice[.]invalid",
+    "reply_to": null,
+    "recipient_name": null,
+    "subject": "Delivery on hold - small fee required",
+    "body": "Your parcel (tracking SP839201145) could not be delivered because a customs handling fee of $2.99 is outstanding. The package is being held at the local depot.\n\nTo release it for redelivery, settle the fee within 48 hours or the item returns to sender.\n\nPay and reschedule: hxxps://summit-parcel-notice[.]invalid/pay/SP839201145\n\nSummit Parcel Customer Care\nDo not reply to this message.",
+    "links": [
+      { "display_text": "Pay and reschedule", "actual_url": "hxxps://summit-parcel-notice[.]invalid/pay/SP839201145" }
+    ],
+    "attachments": [],
+    "amount_mentioned": "$2.99",
+    "team_or_person_named": "Summit Parcel Customer Care",
+    "urgency_level": "medium",
+    "auth_results": { "spf": "fail", "dkim": "fail", "dmarc": "fail" },
+    "red_flags": ["small believable fee", "lookalike domain", "return-to-sender threat", "mobile-style brevity"],
+    "difficulty": "easy"
+  },
+  {
+    "id": "PH-0007",
+    "label": "phishing",
+    "category": "security/MFA alert",
+    "brand_impersonated_or_sender": "NorthPay",
+    "sender_display_name": "NorthPay Security",
+    "sender_address": "security@northpay-alerts[.]invalid",
+    "reply_to": null,
+    "recipient_name": "Taylor",
+    "subject": "New device added to your NorthPay",
+    "body": "Hi Taylor,\n\nA new device (Pixel, Chicago IL) was just added to your NorthPay account on December 18. If this was you, no action is needed.\n\nIf you do not recognize this device, remove it now to stop any pending transfers.\n\nRemove device: hxxps://northpay-alerts[.]invalid/devices/remove\n\nFor your security, do not share this link. NorthPay will never ask for your full PIN.\n\nNorthPay Trust & Safety\nReference NP-77Q-1920",
+    "links": [
+      { "display_text": "Remove device", "actual_url": "hxxps://northpay-alerts[.]invalid/devices/remove" }
+    ],
+    "attachments": [],
+    "amount_mentioned": null,
+    "team_or_person_named": "NorthPay Trust & Safety",
+    "urgency_level": "medium",
+    "auth_results": { "spf": "pass", "dkim": "fail", "dmarc": "fail" },
+    "red_flags": ["lookalike domain", "scare-and-reassure framing", "plausible location detail", "link leads off-brand"],
+    "difficulty": "hard"
+  },
+  {
+    "id": "PH-0008",
+    "label": "phishing",
+    "category": "prize/refund",
+    "brand_impersonated_or_sender": "Brightstream",
+    "sender_display_name": "Brightstream Billing",
+    "sender_address": "refunds@brightstream-billing[.]invalid",
+    "reply_to": "refunds@brightstream-care[.]invalid",
+    "recipient_name": null,
+    "subject": "We overcharged you - refund of $17.84 ready",
+    "body": "Dear member,\n\nDuring a billing review we found you were charged twice for your December subscription. A refund of $17.84 is ready to be returned to your card.\n\nTo receive it, confirm your card so we can process the credit. The refund expires if not claimed by December 22.\n\nClaim refund: hxxps://brightstream-billing[.]invalid/refund/claim\n\nWe apologize for the error.\nBrightstream Member Billing\nTxn ref BRS-0099812",
+    "links": [
+      { "display_text": "Claim refund", "actual_url": "hxxps://brightstream-billing[.]invalid/refund/claim" }
+    ],
+    "attachments": [],
+    "amount_mentioned": "$17.84",
+    "team_or_person_named": "Brightstream Member Billing",
+    "urgency_level": "low",
+    "auth_results": { "spf": "fail", "dkim": "none", "dmarc": "none" },
+    "red_flags": ["refund-to-card bait", "card confirmation request", "expiry on a refund", "lookalike domain"],
+    "difficulty": "easy"
+  },
+  {
+    "id": "PH-0009",
+    "label": "phishing",
+    "category": "tax/government notice",
+    "brand_impersonated_or_sender": "National Revenue Office (fictional)",
+    "sender_display_name": "National Revenue Office",
+    "sender_address": "notice@nro-gov-refund[.]invalid",
+    "reply_to": null,
+    "recipient_name": null,
+    "subject": "Tax assessment notice 2026 - balance owing",
+    "body": "Notice of Assessment\n\nOur review of your 2026 filing shows a balance owing of $412.60. Payment is due by January 5, 2027. Interest accrues daily on unpaid balances.\n\nYou may also be eligible for a partial credit once the balance is cleared. Log in to view the full assessment and pay.\n\nView assessment: hxxps://nro-gov-refund[.]invalid/account/assessment\n\nReference NRO-2026-558140\nNational Revenue Office\nThis is an official notice. Do not ignore.",
+    "links": [
+      { "display_text": "View assessment", "actual_url": "hxxps://nro-gov-refund[.]invalid/account/assessment" }
+    ],
+    "attachments": [],
+    "amount_mentioned": "$412.60",
+    "team_or_person_named": "National Revenue Office",
+    "urgency_level": "high",
+    "auth_results": { "spf": "fail", "dkim": "fail", "dmarc": "fail" },
+    "red_flags": ["government impersonation", "balance-owing pressure", "lookalike gov domain", "mixed owing-plus-credit lure"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "PH-0010",
+    "label": "phishing",
+    "category": "shared-document lure",
+    "brand_impersonated_or_sender": "Nimbus Office",
+    "sender_display_name": "Nimbus Docs",
+    "sender_address": "share@nimbus-docs-share[.]invalid",
+    "reply_to": null,
+    "recipient_name": "j.martel",
+    "subject": "Caroline shared \"Q4 Budget - final\" with you",
+    "body": "Caroline Ng shared a document with you.\n\n\"Q4 Budget - final.xlsx\"\n\nThis file is available until December 20. Sign in with your work account to view.\n\nOpen document: hxxps://nimbus-docs-share[.]invalid/d/Q4budget\n\nYou are receiving this because a file was shared with j.martel. Nimbus Office never stores your password.",
+    "links": [
+      { "display_text": "Open document", "actual_url": "hxxps://nimbus-docs-share[.]invalid/d/Q4budget" }
+    ],
+    "attachments": [],
+    "amount_mentioned": null,
+    "team_or_person_named": "Caroline Ng (claimed colleague)",
+    "urgency_level": "low",
+    "auth_results": { "spf": "pass", "dkim": "fail", "dmarc": "fail" },
+    "red_flags": ["fake share notification", "sign-in wall to capture work credentials", "lookalike domain", "expiring-access nudge"],
+    "difficulty": "hard"
+  },
+  {
+    "id": "PH-0011",
+    "label": "phishing",
+    "category": "QR-code phishing",
+    "brand_impersonated_or_sender": "Veltra Mobile",
+    "sender_display_name": "Veltra Mobile",
+    "sender_address": "ebill@veltra-mobile-pay[.]invalid",
+    "reply_to": null,
+    "recipient_name": null,
+    "subject": "Autopay failed - scan to update",
+    "body": "Your December autopayment of $76.20 for Veltra Mobile line 555-0133 did not go through. To avoid a service interruption, update your payment method by scanning the QR code below with your phone.\n\n[QR code image]\n\nIf the code does not scan, contact support. Account 88-VT-40219.\n\nVeltra Mobile Billing\nKeep your account active before December 23.",
+    "links": [
+      { "display_text": "QR code (image)", "actual_url": "hxxps://veltra-mobile-pay[.]invalid/qr/40219" }
+    ],
+    "attachments": [
+      { "filename": "veltra_qr.png", "type": "image/png" }
+    ],
+    "amount_mentioned": "$76.20",
+    "team_or_person_named": "Veltra Mobile Billing",
+    "urgency_level": "medium",
+    "auth_results": { "spf": "fail", "dkim": "fail", "dmarc": "fail" },
+    "red_flags": ["QR code to bypass link scanning", "service-interruption threat", "lookalike domain", "payment update request"],
+    "difficulty": "medium"
+  },
+  {
+    "id": "PH-0012",
+    "label": "phishing",
+    "category": "job offer",
+    "brand_impersonated_or_sender": "Orbit Talent (fictional recruiter)",
+    "sender_display_name": "Orbit Talent",
+    "sender_address": "careers@orbit-talent-offers[.]invalid",
+    "reply_to": "hr@orbit-talent-offers[.]invalid",
+    "recipient_name": "Jordan",
+    "subject": "Remote data role - $38/hr, start this week",
+    "body": "Hi Jordan,\n\nYour profile was matched to a remote data-entry position with one of our partners. The role pays $38/hr, about 15 hours a week, fully remote. No interview needed, just a quick onboarding.\n\nTo get started, complete the onboarding form and we will send your equipment stipend. We only need basic details to set up payroll.\n\nStart onboarding: hxxps://orbit-talent-offers[.]invalid/apply/onboarding\n\nLooking forward to working with you.\nDevon Carr\nTalent Coordinator, Orbit Talent",
+    "links": [
+      { "display_text": "Start onboarding", "actual_url": "hxxps://orbit-talent-offers[.]invalid/apply/onboarding" }
+    ],
+    "attachments": [],
+    "amount_mentioned": "$38/hr",
+    "team_or_person_named": "Devon Carr, Talent Coordinator",
+    "urgency_level": "low",
+    "auth_results": { "spf": "pass", "dkim": "pass", "dmarc": "none" },
+    "red_flags": ["too-good pay for low effort", "no interview", "upfront personal/payroll details", "equipment-stipend bait", "lookalike domain"],
+    "difficulty": "medium"
+  }
+]

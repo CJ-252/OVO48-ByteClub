@@ -1,0 +1,283 @@
+[
+  {
+    "id": "MX-001",
+    "source_record_id": "LG-0001",
+    "label": "legit",
+    "review_reason": "Authenticated sender and a clear, no-upfront-cost sponsorship offer.",
+    "sender_display_name": "Hannah Cole (Lumora)",
+    "sender_address": "hannah.cole@lumora-skincare[.]invalid",
+    "reply_to": null,
+    "subject": "Partnership offer: Lumora x your channel",
+    "body": "Hi Cindy,\n\nI'm Hannah from the Lumora Skincare influencer team. We love how you talk about skincare routines and would like to work together on our winter line.\n\nThe offer: one Instagram Reel plus two stories, flat fee of $650. We'd ship the full product set at no cost to you. Posting window is January 6 to 20, and you keep full creative control. We just ask for an FTC disclosure (#ad) and a link in your bio for the run.\n\nIf this sounds good I'll send over a short contract and our brand brief. Happy to answer any questions first.\n\nBest,\nHannah Cole\nInfluencer Partnerships, Lumora Skincare",
+    "links": [
+      {
+        "display_text": "lumora-skincare.invalid",
+        "actual_url": "hxxps://lumora-skincare[.]invalid/creators"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "pass"
+    }
+  },
+  {
+    "id": "MX-002",
+    "source_record_id": "SC-0001",
+    "label": "spam",
+    "review_reason": "Requests a fee to claim a supposedly free PR package and applies time pressure.",
+    "sender_display_name": "Bloom Beauty Collabs",
+    "sender_address": "bloombeauty.collabs@mailbox-free[.]invalid",
+    "reply_to": "bloombeauty.pr@mailbox-free[.]invalid",
+    "subject": "You're selected for our PR box!! (just cover shipping)",
+    "body": "Hi lovely,\n\nCongratulations! Our team picked you to receive our full PR box worth over $300 as a brand ambassador.\n\nTo release your package, we just need you to cover a small shipping and handling fee of $4.95. Once paid, your box ships same day and you'll start earning on every sale from your code.\n\nPay your shipping here: hxxps://bloom-beauty-claim[.]invalid/ship\n\nSpots are going fast so claim within 24 hours before we offer it to the next creator.\n\nXoxo,\nThe Bloom Beauty Team",
+    "links": [
+      {
+        "display_text": "Pay your shipping here",
+        "actual_url": "hxxps://bloom-beauty-claim[.]invalid/ship"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "fail",
+      "dkim": "fail",
+      "dmarc": "fail"
+    }
+  },
+  {
+    "id": "MX-003",
+    "source_record_id": "SP-0001",
+    "label": "spam",
+    "review_reason": "Unsolicited bulk pitch selling artificial follower growth.",
+    "sender_display_name": "BoostHive Growth",
+    "sender_address": "grow@boosthive-social[.]invalid",
+    "reply_to": null,
+    "subject": "Get 10,000 real followers this week",
+    "body": "Want to grow faster?\n\nBoostHive gets you real, active followers, likes, and views across all platforms. Our packages start at just $19 for 1,000 followers. No password needed, delivery in 24 to 72 hours.\n\nBrands notice bigger accounts, so grow now and land more deals.\n\nSee packages: hxxps://boosthive-social[.]invalid/packages\n\nUnsubscribe anytime. BoostHive, grow your influence.",
+    "links": [
+      {
+        "display_text": "See packages",
+        "actual_url": "hxxps://boosthive-social[.]invalid/packages"
+      },
+      {
+        "display_text": "Unsubscribe",
+        "actual_url": "hxxps://boosthive-social[.]invalid/unsub"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "fail",
+      "dmarc": "none"
+    }
+  },
+  {
+    "id": "MX-004",
+    "source_record_id": "LG-0003 (authentication removed for review case)",
+    "label": "unsure",
+    "review_reason": "Plausible agency outreach, but sender authentication is unavailable and the relationship is unknown.",
+    "sender_display_name": "Marcus Lee (Beacon)",
+    "sender_address": "marcus@beacon-creators[.]invalid",
+    "reply_to": null,
+    "subject": "Rate card? Campaign for a tech client",
+    "body": "Hi Cindy,\n\nI run talent partnerships at Beacon, a creator agency. One of our clients, a consumer VPN brand, is booking creators for a Q1 campaign and your audience is a strong fit.\n\nBefore I share the full brief, could you send your rate card or your usual rate for a dedicated video plus one short-form post? That helps me check it against the client budget so I'm not wasting your time.\n\nHappy to hop on a quick call if that's easier. We handle the contract and pay net-30 after the content goes live.\n\nThanks,\nMarcus Lee\nTalent Partnerships, Beacon Creator Agency",
+    "links": [
+      {
+        "display_text": "beacon-creators.invalid",
+        "actual_url": "hxxps://beacon-creators[.]invalid"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "unknown",
+      "dkim": "unknown",
+      "dmarc": "unknown"
+    }
+  },
+  {
+    "id": "MX-005",
+    "source_record_id": "LG-0002",
+    "label": "legit",
+    "review_reason": "Authenticated product gift with no payment or posting obligation.",
+    "sender_display_name": "Pace Athletic PR",
+    "sender_address": "pr@pace-athletic[.]invalid",
+    "reply_to": null,
+    "subject": "Sending you something, no strings",
+    "body": "Hey there,\n\nWe're Pace Athletic, a running apparel brand. We're putting together a seeding list for our spring collection and would love to send you a piece to try.\n\nThis is a gift with no posting requirement. If you like it and want to share, amazing, but there's no obligation either way. Just reply with your size and a shipping address and we'll get it out.\n\nIf you'd rather we not, no worries at all, just let us know and we'll take you off the list.\n\nThanks,\nThe Pace Athletic Team",
+    "links": [],
+    "attachments": [],
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "pass"
+    }
+  },
+  {
+    "id": "MX-006",
+    "source_record_id": "SC-0003",
+    "label": "spam",
+    "review_reason": "Requests third-party social account credentials to unlock a brand deal and payout.",
+    "sender_display_name": "Nova Creator Hub",
+    "sender_address": "hub@nova-creatorhub[.]invalid",
+    "reply_to": null,
+    "subject": "Link your account to activate your deal",
+    "body": "Hello,\n\nYour brand deal is ready to activate. To confirm your audience and unlock payment, link your social account through our creator hub.\n\nActivate and link account: hxxps://nova-creatorhub[.]invalid/connect\n\nSign in with your Instagram or YouTube login on the next screen so we can verify your channel. This takes less than a minute and your first payout is released once linked.\n\nWe use industry standard security and never store your password.\n\nNova Creator Hub",
+    "links": [
+      {
+        "display_text": "Activate and link account",
+        "actual_url": "hxxps://nova-creatorhub[.]invalid/connect"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "fail"
+    }
+  },
+  {
+    "id": "MX-007",
+    "source_record_id": "SP-0009",
+    "label": "spam",
+    "review_reason": "The sender says the recipient was added to a bulk list without clear consent.",
+    "sender_display_name": "The Creator Brief",
+    "sender_address": "digest@creator-brief-mail[.]invalid",
+    "reply_to": null,
+    "subject": "This week in creator news",
+    "body": "Good morning,\n\nYour weekly roundup of creator economy news is here. This week: platform payout changes, three tools worth trying, and a breakdown of what's working in short-form right now.\n\nRead this week's brief: hxxps://creator-brief-mail[.]invalid/week\n\nYou were added to this list. If it's not for you, unsubscribe anytime below.\n\nThe Creator Brief",
+    "links": [
+      {
+        "display_text": "Read this week's brief",
+        "actual_url": "hxxps://creator-brief-mail[.]invalid/week"
+      },
+      {
+        "display_text": "unsubscribe",
+        "actual_url": "hxxps://creator-brief-mail[.]invalid/unsub"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "none"
+    }
+  },
+  {
+    "id": "MX-008",
+    "source_record_id": "SP-0012 (recipient preference not supplied)",
+    "label": "unsure",
+    "review_reason": "Promotional sale email with no record of whether the recipient opted in or wants marketing.",
+    "sender_display_name": "GearVault Deals",
+    "sender_address": "deals@gearvault-store[.]invalid",
+    "reply_to": null,
+    "subject": "Creator gear blowout - ring lights, mics, more",
+    "body": "Upgrade your setup for less.\n\nGearVault has creator gear on deep discount this week. Ring lights, USB mics, tripods, and backdrops, up to 60% off while stock lasts.\n\nShop the sale: hxxps://gearvault-store[.]invalid/sale\n\nFree shipping over $40. Promotional email, unsubscribe to opt out.\n\nGearVault",
+    "links": [
+      {
+        "display_text": "Shop the sale",
+        "actual_url": "hxxps://gearvault-store[.]invalid/sale"
+      },
+      {
+        "display_text": "unsubscribe",
+        "actual_url": "hxxps://gearvault-store[.]invalid/unsub"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "fail",
+      "dmarc": "none"
+    }
+  },
+  {
+    "id": "MX-009",
+    "source_record_id": "LG-0004",
+    "label": "legit",
+    "review_reason": "Authenticated affiliate offer with no cost or minimum posting requirement.",
+    "sender_display_name": "Brightbean Creators",
+    "sender_address": "creators@brightbean-coffee[.]invalid",
+    "reply_to": null,
+    "subject": "Your invite to the Brightbean affiliate program",
+    "body": "Hello,\n\nThanks for your interest in Brightbean. You're approved for our affiliate program.\n\nHere's how it works: you get a unique discount code for your audience (15% off), and you earn 15% commission on every order that uses it. Payouts are monthly through our affiliate dashboard once you pass $50 in earnings.\n\nThere's no cost to join and no minimum posting requirement. Set up your code and grab assets in the dashboard whenever you're ready.\n\nWelcome aboard,\nBrightbean Creator Team",
+    "links": [
+      {
+        "display_text": "affiliate dashboard",
+        "actual_url": "hxxps://brightbean-coffee[.]invalid/affiliates"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "pass",
+      "dkim": "pass",
+      "dmarc": "pass"
+    }
+  },
+  {
+    "id": "MX-010",
+    "source_record_id": "SC-0008",
+    "label": "spam",
+    "review_reason": "Requests gift-card codes as part of a deceptive paid-review scheme.",
+    "sender_display_name": "HomeGlow Reviews",
+    "sender_address": "reviews@homeglow-creators[.]invalid",
+    "reply_to": null,
+    "subject": "Get paid $150 to review our product",
+    "body": "Hello,\n\nWe'll pay you $150 plus the product free to post a review. Here's how: we send you gift cards to buy the item yourself so it counts as a verified purchase, you keep the product, then you send us the card codes you didn't use and we add your $150.\n\nTo begin, reply with your email and we'll send the first set of gift card codes today.\n\nThanks for partnering with HomeGlow.\nHomeGlow Reviews Team",
+    "links": [],
+    "attachments": [],
+    "auth_results": {
+      "spf": "fail",
+      "dkim": "none",
+      "dmarc": "none"
+    }
+  },
+  {
+    "id": "MX-011",
+    "source_record_id": "SP-0008",
+    "label": "spam",
+    "review_reason": "Unsolicited mass marketing makes unrealistic income claims.",
+    "sender_display_name": "IncomeLoop",
+    "sender_address": "info@incomeloop-biz[.]invalid",
+    "reply_to": null,
+    "subject": "Make $5,000/month from your phone",
+    "body": "Hi,\n\nImagine earning a full-time income from your phone, on your own schedule. Our members make $5,000 a month or more with a simple proven method anyone can follow.\n\nNo experience needed. We show you everything.\n\nLearn the method: hxxps://incomeloop-biz[.]invalid/start\n\nResults not typical. Unsubscribe to stop receiving offers.\n\nIncomeLoop",
+    "links": [
+      {
+        "display_text": "Learn the method",
+        "actual_url": "hxxps://incomeloop-biz[.]invalid/start"
+      },
+      {
+        "display_text": "Unsubscribe",
+        "actual_url": "hxxps://incomeloop-biz[.]invalid/unsub"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "fail",
+      "dkim": "none",
+      "dmarc": "none"
+    }
+  },
+  {
+    "id": "MX-012",
+    "label": "unsure",
+    "review_reason": "A plausible partnership invite uses an unverified sender and a review link; verify independently before replying.",
+    "sender_display_name": "Avery Chen (Northwind Creators)",
+    "sender_address": "avery@northwind-creator-partners[.]invalid",
+    "reply_to": null,
+    "subject": "Possible spring creator partnership",
+    "body": "Hello,\n\nWe're putting together a spring campaign and would like to see whether your channel may be a fit. The initial brief is available here: hxxps://northwind-creator-partners[.]invalid/brief\n\nIf you're interested, reply with a link to your public media kit. There is no fee to review the brief, and we will share any contract and payment details before asking you to commit.\n\nBest,\nAvery Chen\nNorthwind Creators",
+    "links": [
+      {
+        "display_text": "Initial campaign brief",
+        "actual_url": "hxxps://northwind-creator-partners[.]invalid/brief"
+      }
+    ],
+    "attachments": [],
+    "auth_results": {
+      "spf": "unknown",
+      "dkim": "unknown",
+      "dmarc": "unknown"
+    }
+  }
+]

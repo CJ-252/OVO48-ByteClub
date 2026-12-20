@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Email Triage Input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "email",
+    "recipient_preferences",
+    "recipient_context"
+  ],
+  "properties": {
+    "email": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_name",
+        "from_address",
+        "reply_to",
+        "subject",
+        "received_at",
+        "body_text",
+        "authentication",
+        "links",
+        "attachments"
+      ],
+      "properties": {
+        "from_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from_address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reply_to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subject": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "received_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "body_text": {
+          "type": "string"
+        },
+        "authentication": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spf",
+            "dkim",
+            "dmarc"
+          ],
+          "properties": {
+            "spf": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "none",
+                "unknown"
+              ]
+            },
+            "dkim": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "none",
+                "unknown"
+              ]
+            },
+            "dmarc": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "none",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "url"
+            ],
+            "properties": {
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "filename",
+              "type"
+            ],
+            "properties": {
+              "filename": {
+                "type": "string"
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "recipient_preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "marketing_email"
+      ],
+      "properties": {
+        "marketing_email": {
+          "type": "string",
+          "enum": [
+            "allow",
+            "block",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "recipient_context": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}
